@@ -51,7 +51,6 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
-  auth_identities: 'auth_identities',
   tasks: 'tasks',
   users: 'users'
 } as const
@@ -72,18 +71,6 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const Auth_identitiesScalarFieldEnum = {
-  id: 'id',
-  user_id: 'user_id',
-  auth_provider: 'auth_provider',
-  provider_user_id: 'provider_user_id',
-  password_hash: 'password_hash',
-  created_at: 'created_at'
-} as const
-
-export type Auth_identitiesScalarFieldEnum = (typeof Auth_identitiesScalarFieldEnum)[keyof typeof Auth_identitiesScalarFieldEnum]
-
-
 export const TasksScalarFieldEnum = {
   id: 'id',
   id_user: 'id_user',
@@ -99,7 +86,8 @@ export const UsersScalarFieldEnum = {
   id: 'id',
   username: 'username',
   email: 'email',
-  profile_picture_url: 'profile_picture_url'
+  profile_picture_url: 'profile_picture_url',
+  password_hash: 'password_hash'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]

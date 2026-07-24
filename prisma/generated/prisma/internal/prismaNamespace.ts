@@ -384,7 +384,6 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
-  auth_identities: 'auth_identities',
   tasks: 'tasks',
   users: 'users'
 } as const
@@ -402,84 +401,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "auth_identities" | "tasks" | "users"
+    modelProps: "tasks" | "users"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
-    auth_identities: {
-      payload: Prisma.$auth_identitiesPayload<ExtArgs>
-      fields: Prisma.auth_identitiesFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.auth_identitiesFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.auth_identitiesFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>
-        }
-        findFirst: {
-          args: Prisma.auth_identitiesFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.auth_identitiesFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>
-        }
-        findMany: {
-          args: Prisma.auth_identitiesFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>[]
-        }
-        create: {
-          args: Prisma.auth_identitiesCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>
-        }
-        createMany: {
-          args: Prisma.auth_identitiesCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.auth_identitiesCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>[]
-        }
-        delete: {
-          args: Prisma.auth_identitiesDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>
-        }
-        update: {
-          args: Prisma.auth_identitiesUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>
-        }
-        deleteMany: {
-          args: Prisma.auth_identitiesDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.auth_identitiesUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.auth_identitiesUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>[]
-        }
-        upsert: {
-          args: Prisma.auth_identitiesUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$auth_identitiesPayload>
-        }
-        aggregate: {
-          args: Prisma.Auth_identitiesAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateAuth_identities>
-        }
-        groupBy: {
-          args: Prisma.auth_identitiesGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.Auth_identitiesGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.auth_identitiesCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.Auth_identitiesCountAggregateOutputType> | number
-        }
-      }
-    }
     tasks: {
       payload: Prisma.$tasksPayload<ExtArgs>
       fields: Prisma.tasksFieldRefs
@@ -667,18 +592,6 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const Auth_identitiesScalarFieldEnum = {
-  id: 'id',
-  user_id: 'user_id',
-  auth_provider: 'auth_provider',
-  provider_user_id: 'provider_user_id',
-  password_hash: 'password_hash',
-  created_at: 'created_at'
-} as const
-
-export type Auth_identitiesScalarFieldEnum = (typeof Auth_identitiesScalarFieldEnum)[keyof typeof Auth_identitiesScalarFieldEnum]
-
-
 export const TasksScalarFieldEnum = {
   id: 'id',
   id_user: 'id_user',
@@ -694,7 +607,8 @@ export const UsersScalarFieldEnum = {
   id: 'id',
   username: 'username',
   email: 'email',
-  profile_picture_url: 'profile_picture_url'
+  profile_picture_url: 'profile_picture_url',
+  password_hash: 'password_hash'
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
@@ -741,20 +655,6 @@ export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
  * Reference to a field of type 'String[]'
  */
 export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
-    
-
-
-/**
- * Reference to a field of type 'auth_provider'
- */
-export type Enumauth_providerFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'auth_provider'>
-    
-
-
-/**
- * Reference to a field of type 'auth_provider[]'
- */
-export type ListEnumauth_providerFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'auth_provider[]'>
     
 
 
@@ -902,7 +802,6 @@ export type PrismaClientOptions = ({
   queryPlanCacheMaxSize?: number
 }
 export type GlobalOmitConfig = {
-  auth_identities?: Prisma.auth_identitiesOmit
   tasks?: Prisma.tasksOmit
   users?: Prisma.usersOmit
 }

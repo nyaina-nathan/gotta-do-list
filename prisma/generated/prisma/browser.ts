@@ -18,11 +18,6 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
- * Model auth_identities
- * 
- */
-export type auth_identities = Prisma.auth_identitiesModel
-/**
  * Model tasks
  * 
  */
