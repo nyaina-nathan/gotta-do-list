@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+@theme {
+  --color-primary: #1C202B;
+  --color-secondary: #7107E7;
+  --color-surface: #DFE7FF;
+  --color-text: #1C398E;
+  --color-danger: #DC2626;
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --font-display: "Bangers", cursive;
+}
