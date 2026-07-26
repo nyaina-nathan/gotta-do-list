@@ -30,6 +30,7 @@ export type TasksMinAggregateOutputType = {
   title: string | null
   deadline: Date | null
   is_done: boolean | null
+  id_list: string | null
 }
 
 export type TasksMaxAggregateOutputType = {
@@ -38,6 +39,7 @@ export type TasksMaxAggregateOutputType = {
   title: string | null
   deadline: Date | null
   is_done: boolean | null
+  id_list: string | null
 }
 
 export type TasksCountAggregateOutputType = {
@@ -46,6 +48,7 @@ export type TasksCountAggregateOutputType = {
   title: number
   deadline: number
   is_done: number
+  id_list: number
   _all: number
 }
 
@@ -56,6 +59,7 @@ export type TasksMinAggregateInputType = {
   title?: true
   deadline?: true
   is_done?: true
+  id_list?: true
 }
 
 export type TasksMaxAggregateInputType = {
@@ -64,6 +68,7 @@ export type TasksMaxAggregateInputType = {
   title?: true
   deadline?: true
   is_done?: true
+  id_list?: true
 }
 
 export type TasksCountAggregateInputType = {
@@ -72,6 +77,7 @@ export type TasksCountAggregateInputType = {
   title?: true
   deadline?: true
   is_done?: true
+  id_list?: true
   _all?: true
 }
 
@@ -153,6 +159,7 @@ export type TasksGroupByOutputType = {
   title: string
   deadline: Date
   is_done: boolean | null
+  id_list: string | null
   _count: TasksCountAggregateOutputType | null
   _min: TasksMinAggregateOutputType | null
   _max: TasksMaxAggregateOutputType | null
@@ -182,6 +189,8 @@ export type tasksWhereInput = {
   title?: Prisma.StringFilter<"tasks"> | string
   deadline?: Prisma.DateTimeFilter<"tasks"> | Date | string
   is_done?: Prisma.BoolNullableFilter<"tasks"> | boolean | null
+  id_list?: Prisma.UuidNullableFilter<"tasks"> | string | null
+  lists?: Prisma.XOR<Prisma.ListsNullableScalarRelationFilter, Prisma.listsWhereInput> | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }
 
@@ -191,6 +200,8 @@ export type tasksOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   is_done?: Prisma.SortOrderInput | Prisma.SortOrder
+  id_list?: Prisma.SortOrderInput | Prisma.SortOrder
+  lists?: Prisma.listsOrderByWithRelationInput
   users?: Prisma.usersOrderByWithRelationInput
 }
 
@@ -203,6 +214,8 @@ export type tasksWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"tasks"> | string
   deadline?: Prisma.DateTimeFilter<"tasks"> | Date | string
   is_done?: Prisma.BoolNullableFilter<"tasks"> | boolean | null
+  id_list?: Prisma.UuidNullableFilter<"tasks"> | string | null
+  lists?: Prisma.XOR<Prisma.ListsNullableScalarRelationFilter, Prisma.listsWhereInput> | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }, "id">
 
@@ -212,6 +225,7 @@ export type tasksOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   is_done?: Prisma.SortOrderInput | Prisma.SortOrder
+  id_list?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.tasksCountOrderByAggregateInput
   _max?: Prisma.tasksMaxOrderByAggregateInput
   _min?: Prisma.tasksMinOrderByAggregateInput
@@ -226,6 +240,7 @@ export type tasksScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"tasks"> | string
   deadline?: Prisma.DateTimeWithAggregatesFilter<"tasks"> | Date | string
   is_done?: Prisma.BoolNullableWithAggregatesFilter<"tasks"> | boolean | null
+  id_list?: Prisma.UuidNullableWithAggregatesFilter<"tasks"> | string | null
 }
 
 export type tasksCreateInput = {
@@ -233,6 +248,7 @@ export type tasksCreateInput = {
   title: string
   deadline: Date | string
   is_done?: boolean | null
+  lists?: Prisma.listsCreateNestedOneWithoutTasksInput
   users: Prisma.usersCreateNestedOneWithoutTasksInput
 }
 
@@ -242,6 +258,7 @@ export type tasksUncheckedCreateInput = {
   title: string
   deadline: Date | string
   is_done?: boolean | null
+  id_list?: string | null
 }
 
 export type tasksUpdateInput = {
@@ -249,6 +266,7 @@ export type tasksUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  lists?: Prisma.listsUpdateOneWithoutTasksNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutTasksNestedInput
 }
 
@@ -258,6 +276,7 @@ export type tasksUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  id_list?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type tasksCreateManyInput = {
@@ -266,6 +285,7 @@ export type tasksCreateManyInput = {
   title: string
   deadline: Date | string
   is_done?: boolean | null
+  id_list?: string | null
 }
 
 export type tasksUpdateManyMutationInput = {
@@ -281,6 +301,7 @@ export type tasksUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  id_list?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type tasksCountOrderByAggregateInput = {
@@ -289,6 +310,7 @@ export type tasksCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   is_done?: Prisma.SortOrder
+  id_list?: Prisma.SortOrder
 }
 
 export type tasksMaxOrderByAggregateInput = {
@@ -297,6 +319,7 @@ export type tasksMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   is_done?: Prisma.SortOrder
+  id_list?: Prisma.SortOrder
 }
 
 export type tasksMinOrderByAggregateInput = {
@@ -305,6 +328,7 @@ export type tasksMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   is_done?: Prisma.SortOrder
+  id_list?: Prisma.SortOrder
 }
 
 export type TasksListRelationFilter = {
@@ -327,6 +351,10 @@ export type DateTimeFieldUpdateOperationsInput = {
 
 export type NullableBoolFieldUpdateOperationsInput = {
   set?: boolean | null
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type tasksCreateNestedManyWithoutUsersInput = {
@@ -371,11 +399,54 @@ export type tasksUncheckedUpdateManyWithoutUsersNestedInput = {
   deleteMany?: Prisma.tasksScalarWhereInput | Prisma.tasksScalarWhereInput[]
 }
 
+export type tasksCreateNestedManyWithoutListsInput = {
+  create?: Prisma.XOR<Prisma.tasksCreateWithoutListsInput, Prisma.tasksUncheckedCreateWithoutListsInput> | Prisma.tasksCreateWithoutListsInput[] | Prisma.tasksUncheckedCreateWithoutListsInput[]
+  connectOrCreate?: Prisma.tasksCreateOrConnectWithoutListsInput | Prisma.tasksCreateOrConnectWithoutListsInput[]
+  createMany?: Prisma.tasksCreateManyListsInputEnvelope
+  connect?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+}
+
+export type tasksUncheckedCreateNestedManyWithoutListsInput = {
+  create?: Prisma.XOR<Prisma.tasksCreateWithoutListsInput, Prisma.tasksUncheckedCreateWithoutListsInput> | Prisma.tasksCreateWithoutListsInput[] | Prisma.tasksUncheckedCreateWithoutListsInput[]
+  connectOrCreate?: Prisma.tasksCreateOrConnectWithoutListsInput | Prisma.tasksCreateOrConnectWithoutListsInput[]
+  createMany?: Prisma.tasksCreateManyListsInputEnvelope
+  connect?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+}
+
+export type tasksUpdateManyWithoutListsNestedInput = {
+  create?: Prisma.XOR<Prisma.tasksCreateWithoutListsInput, Prisma.tasksUncheckedCreateWithoutListsInput> | Prisma.tasksCreateWithoutListsInput[] | Prisma.tasksUncheckedCreateWithoutListsInput[]
+  connectOrCreate?: Prisma.tasksCreateOrConnectWithoutListsInput | Prisma.tasksCreateOrConnectWithoutListsInput[]
+  upsert?: Prisma.tasksUpsertWithWhereUniqueWithoutListsInput | Prisma.tasksUpsertWithWhereUniqueWithoutListsInput[]
+  createMany?: Prisma.tasksCreateManyListsInputEnvelope
+  set?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  disconnect?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  delete?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  connect?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  update?: Prisma.tasksUpdateWithWhereUniqueWithoutListsInput | Prisma.tasksUpdateWithWhereUniqueWithoutListsInput[]
+  updateMany?: Prisma.tasksUpdateManyWithWhereWithoutListsInput | Prisma.tasksUpdateManyWithWhereWithoutListsInput[]
+  deleteMany?: Prisma.tasksScalarWhereInput | Prisma.tasksScalarWhereInput[]
+}
+
+export type tasksUncheckedUpdateManyWithoutListsNestedInput = {
+  create?: Prisma.XOR<Prisma.tasksCreateWithoutListsInput, Prisma.tasksUncheckedCreateWithoutListsInput> | Prisma.tasksCreateWithoutListsInput[] | Prisma.tasksUncheckedCreateWithoutListsInput[]
+  connectOrCreate?: Prisma.tasksCreateOrConnectWithoutListsInput | Prisma.tasksCreateOrConnectWithoutListsInput[]
+  upsert?: Prisma.tasksUpsertWithWhereUniqueWithoutListsInput | Prisma.tasksUpsertWithWhereUniqueWithoutListsInput[]
+  createMany?: Prisma.tasksCreateManyListsInputEnvelope
+  set?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  disconnect?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  delete?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  connect?: Prisma.tasksWhereUniqueInput | Prisma.tasksWhereUniqueInput[]
+  update?: Prisma.tasksUpdateWithWhereUniqueWithoutListsInput | Prisma.tasksUpdateWithWhereUniqueWithoutListsInput[]
+  updateMany?: Prisma.tasksUpdateManyWithWhereWithoutListsInput | Prisma.tasksUpdateManyWithWhereWithoutListsInput[]
+  deleteMany?: Prisma.tasksScalarWhereInput | Prisma.tasksScalarWhereInput[]
+}
+
 export type tasksCreateWithoutUsersInput = {
   id?: string
   title: string
   deadline: Date | string
   is_done?: boolean | null
+  lists?: Prisma.listsCreateNestedOneWithoutTasksInput
 }
 
 export type tasksUncheckedCreateWithoutUsersInput = {
@@ -383,6 +454,7 @@ export type tasksUncheckedCreateWithoutUsersInput = {
   title: string
   deadline: Date | string
   is_done?: boolean | null
+  id_list?: string | null
 }
 
 export type tasksCreateOrConnectWithoutUsersInput = {
@@ -420,6 +492,49 @@ export type tasksScalarWhereInput = {
   title?: Prisma.StringFilter<"tasks"> | string
   deadline?: Prisma.DateTimeFilter<"tasks"> | Date | string
   is_done?: Prisma.BoolNullableFilter<"tasks"> | boolean | null
+  id_list?: Prisma.UuidNullableFilter<"tasks"> | string | null
+}
+
+export type tasksCreateWithoutListsInput = {
+  id?: string
+  title: string
+  deadline: Date | string
+  is_done?: boolean | null
+  users: Prisma.usersCreateNestedOneWithoutTasksInput
+}
+
+export type tasksUncheckedCreateWithoutListsInput = {
+  id?: string
+  id_user: string
+  title: string
+  deadline: Date | string
+  is_done?: boolean | null
+}
+
+export type tasksCreateOrConnectWithoutListsInput = {
+  where: Prisma.tasksWhereUniqueInput
+  create: Prisma.XOR<Prisma.tasksCreateWithoutListsInput, Prisma.tasksUncheckedCreateWithoutListsInput>
+}
+
+export type tasksCreateManyListsInputEnvelope = {
+  data: Prisma.tasksCreateManyListsInput | Prisma.tasksCreateManyListsInput[]
+  skipDuplicates?: boolean
+}
+
+export type tasksUpsertWithWhereUniqueWithoutListsInput = {
+  where: Prisma.tasksWhereUniqueInput
+  update: Prisma.XOR<Prisma.tasksUpdateWithoutListsInput, Prisma.tasksUncheckedUpdateWithoutListsInput>
+  create: Prisma.XOR<Prisma.tasksCreateWithoutListsInput, Prisma.tasksUncheckedCreateWithoutListsInput>
+}
+
+export type tasksUpdateWithWhereUniqueWithoutListsInput = {
+  where: Prisma.tasksWhereUniqueInput
+  data: Prisma.XOR<Prisma.tasksUpdateWithoutListsInput, Prisma.tasksUncheckedUpdateWithoutListsInput>
+}
+
+export type tasksUpdateManyWithWhereWithoutListsInput = {
+  where: Prisma.tasksScalarWhereInput
+  data: Prisma.XOR<Prisma.tasksUpdateManyMutationInput, Prisma.tasksUncheckedUpdateManyWithoutListsInput>
 }
 
 export type tasksCreateManyUsersInput = {
@@ -427,6 +542,7 @@ export type tasksCreateManyUsersInput = {
   title: string
   deadline: Date | string
   is_done?: boolean | null
+  id_list?: string | null
 }
 
 export type tasksUpdateWithoutUsersInput = {
@@ -434,6 +550,7 @@ export type tasksUpdateWithoutUsersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  lists?: Prisma.listsUpdateOneWithoutTasksNestedInput
 }
 
 export type tasksUncheckedUpdateWithoutUsersInput = {
@@ -441,10 +558,44 @@ export type tasksUncheckedUpdateWithoutUsersInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  id_list?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type tasksUncheckedUpdateManyWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  id_list?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type tasksCreateManyListsInput = {
+  id?: string
+  id_user: string
+  title: string
+  deadline: Date | string
+  is_done?: boolean | null
+}
+
+export type tasksUpdateWithoutListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  users?: Prisma.usersUpdateOneRequiredWithoutTasksNestedInput
+}
+
+export type tasksUncheckedUpdateWithoutListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  id_user?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+}
+
+export type tasksUncheckedUpdateManyWithoutListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  id_user?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   deadline?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   is_done?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -458,6 +609,8 @@ export type tasksSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   title?: boolean
   deadline?: boolean
   is_done?: boolean
+  id_list?: boolean
+  lists?: boolean | Prisma.tasks$listsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tasks"]>
 
@@ -467,6 +620,8 @@ export type tasksSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   deadline?: boolean
   is_done?: boolean
+  id_list?: boolean
+  lists?: boolean | Prisma.tasks$listsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tasks"]>
 
@@ -476,6 +631,8 @@ export type tasksSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   deadline?: boolean
   is_done?: boolean
+  id_list?: boolean
+  lists?: boolean | Prisma.tasks$listsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tasks"]>
 
@@ -485,22 +642,27 @@ export type tasksSelectScalar = {
   title?: boolean
   deadline?: boolean
   is_done?: boolean
+  id_list?: boolean
 }
 
-export type tasksOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "id_user" | "title" | "deadline" | "is_done", ExtArgs["result"]["tasks"]>
+export type tasksOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "id_user" | "title" | "deadline" | "is_done" | "id_list", ExtArgs["result"]["tasks"]>
 export type tasksInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  lists?: boolean | Prisma.tasks$listsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
 export type tasksIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  lists?: boolean | Prisma.tasks$listsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
 export type tasksIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  lists?: boolean | Prisma.tasks$listsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
 
 export type $tasksPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "tasks"
   objects: {
+    lists: Prisma.$listsPayload<ExtArgs> | null
     users: Prisma.$usersPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -509,6 +671,7 @@ export type $tasksPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     title: string
     deadline: Date
     is_done: boolean | null
+    id_list: string | null
   }, ExtArgs["result"]["tasks"]>
   composites: {}
 }
@@ -903,6 +1066,7 @@ readonly fields: tasksFieldRefs;
  */
 export interface Prisma__tasksClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  lists<T extends Prisma.tasks$listsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.tasks$listsArgs<ExtArgs>>): Prisma.Prisma__listsClient<runtime.Types.Result.GetResult<Prisma.$listsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   users<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -938,6 +1102,7 @@ export interface tasksFieldRefs {
   readonly title: Prisma.FieldRef<"tasks", 'String'>
   readonly deadline: Prisma.FieldRef<"tasks", 'DateTime'>
   readonly is_done: Prisma.FieldRef<"tasks", 'Boolean'>
+  readonly id_list: Prisma.FieldRef<"tasks", 'String'>
 }
     
 
@@ -1336,6 +1501,25 @@ export type tasksDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many tasks to delete.
    */
   limit?: number
+}
+
+/**
+ * tasks.lists
+ */
+export type tasks$listsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the lists
+   */
+  select?: Prisma.listsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the lists
+   */
+  omit?: Prisma.listsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.listsInclude<ExtArgs> | null
+  where?: Prisma.listsWhereInput
 }
 
 /**

@@ -385,7 +385,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   tasks: 'tasks',
-  users: 'users'
+  users: 'users',
+  lists: 'lists'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -401,7 +402,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tasks" | "users"
+    modelProps: "tasks" | "users" | "lists"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -553,6 +554,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    lists: {
+      payload: Prisma.$listsPayload<ExtArgs>
+      fields: Prisma.listsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.listsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.listsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+        }
+        findFirst: {
+          args: Prisma.listsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.listsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+        }
+        findMany: {
+          args: Prisma.listsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>[]
+        }
+        create: {
+          args: Prisma.listsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+        }
+        createMany: {
+          args: Prisma.listsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.listsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>[]
+        }
+        delete: {
+          args: Prisma.listsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+        }
+        update: {
+          args: Prisma.listsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+        }
+        deleteMany: {
+          args: Prisma.listsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.listsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.listsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>[]
+        }
+        upsert: {
+          args: Prisma.listsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+        }
+        aggregate: {
+          args: Prisma.ListsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLists>
+        }
+        groupBy: {
+          args: Prisma.listsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.listsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ListsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -597,7 +672,8 @@ export const TasksScalarFieldEnum = {
   id_user: 'id_user',
   title: 'title',
   deadline: 'deadline',
-  is_done: 'is_done'
+  is_done: 'is_done',
+  id_list: 'id_list'
 } as const
 
 export type TasksScalarFieldEnum = (typeof TasksScalarFieldEnum)[keyof typeof TasksScalarFieldEnum]
@@ -612,6 +688,15 @@ export const UsersScalarFieldEnum = {
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
+
+
+export const ListsScalarFieldEnum = {
+  id: 'id',
+  id_user: 'id_user',
+  title: 'title'
+} as const
+
+export type ListsScalarFieldEnum = (typeof ListsScalarFieldEnum)[keyof typeof ListsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -804,6 +889,7 @@ export type PrismaClientOptions = ({
 export type GlobalOmitConfig = {
   tasks?: Prisma.tasksOmit
   users?: Prisma.usersOmit
+  lists?: Prisma.listsOmit
 }
 
 /* Types for Logging */

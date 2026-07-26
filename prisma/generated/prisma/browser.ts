@@ -27,3 +27,8 @@ export type tasks = Prisma.tasksModel
  * 
  */
 export type users = Prisma.usersModel
+/**
+ * Model lists
+ * 
+ */
+export type lists = Prisma.listsModel

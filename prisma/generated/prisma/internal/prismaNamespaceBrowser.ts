@@ -52,7 +52,8 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   tasks: 'tasks',
-  users: 'users'
+  users: 'users',
+  lists: 'lists'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -76,7 +77,8 @@ export const TasksScalarFieldEnum = {
   id_user: 'id_user',
   title: 'title',
   deadline: 'deadline',
-  is_done: 'is_done'
+  is_done: 'is_done',
+  id_list: 'id_list'
 } as const
 
 export type TasksScalarFieldEnum = (typeof TasksScalarFieldEnum)[keyof typeof TasksScalarFieldEnum]
@@ -91,6 +93,15 @@ export const UsersScalarFieldEnum = {
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
+
+
+export const ListsScalarFieldEnum = {
+  id: 'id',
+  id_user: 'id_user',
+  title: 'title'
+} as const
+
+export type ListsScalarFieldEnum = (typeof ListsScalarFieldEnum)[keyof typeof ListsScalarFieldEnum]
 
 
 export const SortOrder = {
