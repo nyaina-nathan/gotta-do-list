@@ -7,6 +7,8 @@ import type { ListDto } from '@/types/list.types';
 
 type Filter = 'all' | 'active' | 'done';
 
+const NO_LIST = 'none';
+
 function formatTaskDate(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleDateString('en-US', {
@@ -108,7 +110,11 @@ export default function Home() {
   }, [page, filter, selectedListId, refreshKey, router]);
 
   function openCreateModal() {
-    setFormData({ title: '', deadline: '', id_list: selectedListId ?? '' });
+    setFormData({
+      title: '',
+      deadline: '',
+      id_list: selectedListId && selectedListId !== NO_LIST ? selectedListId : '',
+    });
     setFormError('');
     setEditTaskId(null);
     setModalMode('create');
@@ -392,7 +398,20 @@ export default function Home() {
                 </div>
               ))
             )}
+          <button
+            type="button"
+            onClick={() => selectList(NO_LIST)}
+            className={`text-left px-3 py-2 rounded font-semibold text-sm transition-colors ${
+              selectedListId === NO_LIST
+                ? 'bg-primary text-white'
+                : 'text-primary hover:bg-gray-50'
+            }`}
+          >
+            No list tasks
+          </button>
           </div>
+
+
 
           <form onSubmit={handleCreateList} className="mt-3 pt-3 border-t-2 border-primary/10">
             <input

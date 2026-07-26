@@ -11,11 +11,10 @@ export const GET = withErrorHandler(async (req) => {
   const page = searchParams.get("page") ? Number(searchParams.get("page")) : undefined;
   const perPage = searchParams.get("perPage") ? Number(searchParams.get("perPage")) : undefined;
   const is_done = searchParams.has("is_done") ? searchParams.get("is_done") === "true" : undefined;
-  const id_list = searchParams.has("id_list")
-    ? searchParams.get("id_list") === "null"
-      ? null
-      : (searchParams.get("id_list") as string)
-    : undefined;
+  const idListRaw = searchParams.get("id_list");
+  const id_list = idListRaw === null ? undefined
+    : (idListRaw === "null" || idListRaw === "none") ? null
+    : idListRaw;
 
   if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
     throw new AppError("Bad Request", 400, "validation", "page must be a positive integer");

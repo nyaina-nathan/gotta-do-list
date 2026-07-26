@@ -152,6 +152,15 @@ paths:
           description: Filter by completion status
           schema:
             type: boolean
+        - name: id_list
+          in: query
+          required: false
+          description: >-
+            Filter by list. Omit to return tasks across all lists. A list UUID
+            returns tasks in that list. The sentinel values "null" or "none"
+            return only tasks that have no list assigned.
+          schema:
+            type: string
       responses:
         "200":
           description: Paginated task list
