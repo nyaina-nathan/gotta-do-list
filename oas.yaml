@@ -11,6 +11,8 @@ servers:
 tags:
   - name: Auth
     description: Registration, login, logout, and current user
+  - name: Lists
+    description: CRUD operations on lists (scoped to the authenticated user)
   - name: Tasks
     description: CRUD operations on tasks (scoped to the authenticated user)
 
@@ -261,6 +263,146 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /lists:
+    get:
+      tags: [Lists]
+      operationId: listLists
+      summary: List lists for the authenticated user
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number (1-indexed)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: perPage
+          in: query
+          required: false
+          description: Items per page (1-100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Paginated list of lists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      tags: [Lists]
+      operationId: createList
+      summary: Create a list
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateListRequest"
+      responses:
+        "201":
+          description: List created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/List"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /lists/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ListId"
+    get:
+      tags: [Lists]
+      operationId: getList
+      summary: Get a list by id
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/List"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    patch:
+      tags: [Lists]
+      operationId: updateList
+      summary: Partially update a list
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateListRequest"
+      responses:
+        "200":
+          description: List updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/List"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    delete:
+      tags: [Lists]
+      operationId: deleteList
+      summary: Delete a list
+      security:
+        - cookieAuth: []
+      responses:
+        "204":
+          description: List deleted; tasks in the list are unassigned
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
 components:
   securitySchemes:
     cookieAuth:
@@ -275,6 +417,15 @@ components:
       in: path
       required: true
       description: Task UUID
+      schema:
+        type: string
+        format: uuid
+
+    ListId:
+      name: id
+      in: path
+      required: true
+      description: List UUID
       schema:
         type: string
         format: uuid
@@ -348,6 +499,76 @@ components:
           format: date-time
         is_done:
           type: boolean
+        id_list:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID of the list this task belongs to, if any
+        list_title:
+          type: string
+          nullable: true
+          description: Title of the list this task belongs to, if any
+
+    List:
+      type: object
+      required: [id, id_user, title]
+      properties:
+        id:
+          type: string
+          format: uuid
+        id_user:
+          type: string
+          format: uuid
+        title:
+          type: string
+
+    ListListMeta:
+      type: object
+      required: [page, perPage, total, totalPage]
+      properties:
+        page:
+          type: integer
+          description: Current page number
+        perPage:
+          type: integer
+          description: Items per page
+        total:
+          type: integer
+          description: Total number of items matching the filter
+        totalPage:
+          type: integer
+          description: Total number of pages
+
+    ListListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/List"
+        meta:
+          $ref: "#/components/schemas/ListListMeta"
+
+    CreateListRequest:
+      type: object
+      required: [title]
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+
+    UpdateListRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
 
     TaskListMeta:
       type: object
@@ -391,6 +612,11 @@ components:
         is_done:
           type: boolean
           default: false
+        id_list:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID of the list to assign this task to
 
     UpdateTaskRequest:
       type: object
@@ -405,6 +631,11 @@ components:
           format: date-time
         is_done:
           type: boolean
+        id_list:
+          type: string
+          format: uuid
+          nullable: true
+          description: UUID of the list to assign this task to, or null to unassign
 
     Error:
       type: object

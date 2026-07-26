@@ -11,6 +11,11 @@ export const GET = withErrorHandler(async (req) => {
   const page = searchParams.get("page") ? Number(searchParams.get("page")) : undefined;
   const perPage = searchParams.get("perPage") ? Number(searchParams.get("perPage")) : undefined;
   const is_done = searchParams.has("is_done") ? searchParams.get("is_done") === "true" : undefined;
+  const id_list = searchParams.has("id_list")
+    ? searchParams.get("id_list") === "null"
+      ? null
+      : (searchParams.get("id_list") as string)
+    : undefined;
 
   if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
     throw new AppError("Bad Request", 400, "validation", "page must be a positive integer");
@@ -19,7 +24,7 @@ export const GET = withErrorHandler(async (req) => {
     throw new AppError("Bad Request", 400, "validation", "perPage must be an integer between 1 and 100");
   }
 
-  const result = await listTasks(userId, { page, perPage, is_done });
+  const result = await listTasks(userId, { page, perPage, is_done, id_list });
   return NextResponse.json(result, { status: 200 });
 });
 
