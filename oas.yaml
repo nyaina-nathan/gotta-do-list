@@ -456,6 +456,7 @@ components:
           maxLength: 255
         profile_picture_url:
           type: string
+          nullable: true
 
     RegisterRequest:
       type: object

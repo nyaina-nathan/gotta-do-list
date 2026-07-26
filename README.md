@@ -1,34 +1,24 @@
-# Todo List
+# Gotta-do List
 
-A todo list app built with Next.js, Prisma, and PostgreSQL. Users can register, log in, and manage their own tasks.
+A todo list app built with Next.js, Prisma, and PostgreSQL. Users can register, log in, and manage their own tasks and lists.
 
 ## Stack
 
 - **Next.js 16** (App Router) + React 19
 - **Prisma 7** + PostgreSQL
 - **Tailwind CSS 4**
+- **JWT** (HS256) session cookies via `jose`
 
 ## Getting started
 
 ```bash
 cp .env.example .env
+# Edit .env with your DATABASE_URL and JWT_SECRET
 ```
 
 ```bash
 npm install
 npx prisma db push
-npx prisma generate
-```
-
-Copy env vars and set your database URL:
-
-```bash
-cp .env.example .env
-```
-
-Apply the schema (see `docs/1_db_init.sql` or Prisma migrate), then start the dev server:
-
-```bash
 npm run dev
 ```
 
@@ -36,11 +26,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## API
 
-OpenAPI spec: [`docs/openapi.yaml`](docs/openapi.yaml)
+OpenAPI spec: [`oas.yaml`](oas.yaml)
 
 Base URL: `http://localhost:3000/api`
 
-Auth uses an httpOnly session cookie.
+Auth uses an httpOnly session cookie (JWT, 7-day expiry).
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -48,18 +38,25 @@ Auth uses an httpOnly session cookie.
 | `POST` | `/auth/login` | — | Log in |
 | `POST` | `/auth/logout` | ✓ | Log out |
 | `GET` | `/auth/me` | ✓ | Current user |
-| `GET` | `/tasks` | ✓ | List tasks (`?is_done=`) |
+| `GET` | `/tasks` | ✓ | List tasks (`?is_done=`, `?id_list=`, `?page=`, `?perPage=`) |
 | `POST` | `/tasks` | ✓ | Create task |
 | `GET` | `/tasks/{id}` | ✓ | Get task |
 | `PATCH` | `/tasks/{id}` | ✓ | Update task |
 | `DELETE` | `/tasks/{id}` | ✓ | Delete task |
+| `GET` | `/lists` | ✓ | List lists (`?page=`, `?perPage=`) |
+| `POST` | `/lists` | ✓ | Create list |
+| `GET` | `/lists/{id}` | ✓ | Get list |
+| `PATCH` | `/lists/{id}` | ✓ | Update list |
+| `DELETE` | `/lists/{id}` | ✓ | Delete list (unassigns tasks) |
 
 ## Project structure
 
 ```
-app/           # Next.js pages and routes
-docs/          # OpenAPI spec, SQL init
-libs/          # Shared utilities (Prisma client, AppError)
+app/           # Next.js pages and API routes
+components/    # React components
+hooks/         # React hooks (useTasks, useLists, useTaskModal)
+lib/           # Client utilities (date helpers)
+libs/          # Server utilities (Prisma client, AppError, auth, route-handler)
 prisma/        # Schema and generated client
 service/       # Business logic
 types/         # Shared TypeScript types
