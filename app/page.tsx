@@ -19,6 +19,7 @@ export default function Home() {
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const { tasks, meta, loading, error: taskError, toggleTask, deleteTask } = useTasks({
     page,
@@ -90,7 +91,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      <TaskHeader onLogout={handleLogout} />
+      <TaskHeader
+        onLogout={handleLogout}
+        onMenuToggle={() => setSidebarOpen(true)}
+      />
 
       <div className="flex flex-1 min-h-0">
         <ListSidebar
@@ -98,7 +102,9 @@ export default function Home() {
           listsLoading={listsLoading}
           selectedListId={selectedListId}
           error={displayError}
+          isOpen={sidebarOpen}
           onSelectList={selectList}
+          onClose={() => setSidebarOpen(false)}
           onCreateList={handleListCreate}
           onRenameList={handleListRename}
           onDeleteList={handleListDelete}
