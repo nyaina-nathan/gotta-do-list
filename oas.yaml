@@ -39,7 +39,7 @@ paths:
                 token) and `refresh_token` (3 day refresh token).
               schema:
                 type: string
-                example: session=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=900, refresh_token=...; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=259200
+                example: session=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=900, refresh_token=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200
           content:
             application/json:
               schema:
@@ -73,7 +73,7 @@ paths:
                 token) and `refresh_token` (3 day refresh token).
               schema:
                 type: string
-                example: session=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=900, refresh_token=...; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=259200
+                example: session=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=900, refresh_token=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=259200
           content:
             application/json:
               schema:
@@ -131,7 +131,7 @@ paths:
               description: Cleared `session` and `refresh_token` cookies
               schema:
                 type: string
-                example: session=; Path=/; HttpOnly; Max-Age=0, refresh_token=; Path=/api/auth; HttpOnly; Max-Age=0
+                example: session=; Path=/; HttpOnly; Max-Age=0, refresh_token=; Path=/; HttpOnly; Max-Age=0
         "401":
           $ref: "#/components/responses/Unauthorized"
         "500":

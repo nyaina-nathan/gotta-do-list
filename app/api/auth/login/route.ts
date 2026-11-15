@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/libs/route-handler";
-import { signSession, buildSessionCookie } from "@/libs/auth";
-import { loginUser } from "@/service/auth.service";
+import {
+  signSession,
+  buildSessionCookie,
+  buildRefreshCookie,
+} from "@/libs/auth";
+import { loginUser, issueRefreshToken } from "@/service/auth.service";
 import { AppError } from "@/libs/AppError";
 
 export const POST = withErrorHandler(async (req) => {
@@ -13,9 +17,13 @@ export const POST = withErrorHandler(async (req) => {
   }
 
   const user = await loginUser(body);
-  const token = await signSession(user.id);
+  const [token, refreshToken] = await Promise.all([
+    signSession(user.id),
+    issueRefreshToken(user.id),
+  ]);
 
   const res = NextResponse.json(user, { status: 200 });
   res.headers.append("Set-Cookie", buildSessionCookie(token));
+  res.headers.append("Set-Cookie", buildRefreshCookie(refreshToken));
   return res;
 });
