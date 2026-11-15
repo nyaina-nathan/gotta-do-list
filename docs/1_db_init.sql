@@ -6,10 +6,18 @@ create table if not exists users(
     password_hash varchar(60) not null
 );
 
+create table if not exists lists(
+    id uuid primary key default gen_random_uuid(),
+    id_user uuid not null references users(id) on delete cascade on update no action,
+    title varchar(255) not null,
+    unique (id_user, title)
+);
+
 create table if not exists tasks(
     id uuid primary key default gen_random_uuid(),
-    id_user uuid not null references users(id) on delete cascade,
+    id_user uuid not null references users(id) on delete cascade on update no action,
     title varchar not null,
     deadline timestamptz not null,
-    is_done boolean default false
+    is_done boolean default false,
+    id_list uuid references lists(id) on delete set null on update no action
 );
