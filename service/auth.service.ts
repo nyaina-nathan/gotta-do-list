@@ -1,6 +1,12 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "@/libs/prisma";
 import { AppError } from "@/libs/AppError";
+import {
+  createRefreshToken,
+  hashRefreshToken,
+  REFRESH_ROTATE_THRESHOLD_SECONDS,
+  REFRESH_TOKEN_TTL_SECONDS,
+} from "@/libs/auth";
 import type { UserDto, RegisterInput, LoginInput } from "@/types/auth.types";
 
 export type { UserDto, RegisterInput, LoginInput };
@@ -27,6 +33,14 @@ function toDto(user: {
 
 function badRequest(message: string): never {
   throw new AppError("Bad Request", 400, "validation", message);
+}
+
+function unauthorized(message: string): never {
+  throw new AppError("Unauthorized", 401, "auth", message);
+}
+
+function refreshExpiry(): Date {
+  return new Date(Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000);
 }
 
 function validateRegister(input: Partial<RegisterInput>): RegisterInput {
@@ -112,4 +126,68 @@ export async function getUserById(userId: string): Promise<UserDto> {
     throw new AppError("Unauthorized", 401, "auth", "Authentication required");
   }
   return toDto(user);
+}
+
+export async function issueRefreshToken(userId: string): Promise<string> {
+  const { token, hash } = createRefreshToken();
+
+  await prisma.refresh_tokens.create({
+    data: {
+      id_user: userId,
+      token_hash: hash,
+      expires_at: refreshExpiry(),
+    },
+  });
+
+  return token;
+}
+
+export type RefreshedSession = {
+  userId: string;
+  refreshToken?: string;
+};
+
+export async function refreshSession(
+  rawToken: string | undefined
+): Promise<RefreshedSession> {
+  if (!rawToken) unauthorized("Refresh token is required");
+
+  const stored = await prisma.refresh_tokens.findUnique({
+    where: { token_hash: hashRefreshToken(rawToken) },
+  });
+  if (!stored) unauthorized("Invalid refresh token");
+
+  if (stored.revoked_at) {
+    await prisma.refresh_tokens.delete({ where: { id: stored.id } });
+    unauthorized("Refresh token has been revoked");
+  }
+
+  const now = Date.now();
+  const remaining = (stored.expires_at.getTime() - now) / 1000;
+  if (remaining <= 0) {
+    await prisma.refresh_tokens.delete({ where: { id: stored.id } });
+    unauthorized("Refresh token has expired");
+  }
+
+  if (remaining >= REFRESH_ROTATE_THRESHOLD_SECONDS) {
+    return { userId: stored.id_user };
+  }
+
+  const { token, hash } = createRefreshToken();
+  await prisma.$transaction([
+    prisma.refresh_tokens.delete({ where: { id: stored.id } }),
+    prisma.refresh_tokens.create({
+      data: {
+        id_user: stored.id_user,
+        token_hash: hash,
+        expires_at: refreshExpiry(),
+      },
+    }),
+  ]);
+
+  return { userId: stored.id_user, refreshToken: token };
+}
+
+export async function revokeAllRefreshTokens(userId: string): Promise<void> {
+  await prisma.refresh_tokens.deleteMany({ where: { id_user: userId } });
 }

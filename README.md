@@ -30,13 +30,14 @@ OpenAPI spec: [`oas.yaml`](oas.yaml)
 
 Base URL: `http://localhost:3000/api`
 
-Auth uses an httpOnly session cookie (JWT, 7-day expiry).
+Auth uses an httpOnly access-token cookie (JWT, 15-minute expiry) plus an httpOnly `refresh_token` cookie (3-day expiry). When the access token is invalid, `proxy.ts` refreshes it and the refresh token is rotated only when under 24 hours remain. Logging out revokes all of the user's refresh tokens.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | `POST` | `/auth/register` | — | Create account |
 | `POST` | `/auth/login` | — | Log in |
-| `POST` | `/auth/logout` | ✓ | Log out |
+| `POST` | `/auth/refresh` | — | Refresh the access token (`refresh_token` cookie) |
+| `POST` | `/auth/logout` | ✓ | Log out and revoke all refresh tokens |
 | `GET` | `/auth/me` | ✓ | Current user |
 | `GET` | `/tasks` | ✓ | List tasks (`?is_done=`, `?id_list=`, `?page=`, `?perPage=`) |
 | `POST` | `/tasks` | ✓ | Create task |
