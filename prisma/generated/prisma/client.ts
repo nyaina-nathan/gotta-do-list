@@ -56,3 +56,8 @@ export type users = Prisma.usersModel
  * 
  */
 export type lists = Prisma.listsModel
+/**
+ * Model refresh_tokens
+ * 
+ */
+export type refresh_tokens = Prisma.refresh_tokensModel
