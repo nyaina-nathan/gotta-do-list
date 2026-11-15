@@ -10,7 +10,7 @@ servers:
 
 tags:
   - name: Auth
-    description: Registration, login, logout, and current user
+    description: Registration, login, logout, token refresh, and current user
   - name: Lists
     description: CRUD operations on lists (scoped to the authenticated user)
   - name: Tasks
@@ -31,13 +31,15 @@ paths:
               $ref: "#/components/schemas/RegisterRequest"
       responses:
         "201":
-          description: User created; session cookie set
+          description: User created; auth cookies set
           headers:
             Set-Cookie:
-              description: HttpOnly session cookie
+              description: >-
+                Two HttpOnly cookies are set: `session` (15 minute access
+                token) and `refresh_token` (3 day refresh token).
               schema:
                 type: string
-                example: session=...; Path=/; HttpOnly; SameSite=Lax
+                example: session=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=900, refresh_token=...; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=259200
           content:
             application/json:
               schema:
@@ -63,13 +65,15 @@ paths:
               $ref: "#/components/schemas/LoginRequest"
       responses:
         "200":
-          description: Authenticated; session cookie set
+          description: Authenticated; auth cookies set
           headers:
             Set-Cookie:
-              description: HttpOnly session cookie
+              description: >-
+                Two HttpOnly cookies are set: `session` (15 minute access
+                token) and `refresh_token` (3 day refresh token).
               schema:
                 type: string
-                example: session=...; Path=/; HttpOnly; SameSite=Lax
+                example: session=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=900, refresh_token=...; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=259200
           content:
             application/json:
               schema:
@@ -81,22 +85,53 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refresh
+      summary: Issue a new access token
+      description: >-
+        Requires the HttpOnly `refresh_token` cookie and always issues a new
+        15 minute access token (`session` cookie). The refresh token is rotated
+        only when less than 24 hours of its 3 day lifetime remain; otherwise
+        the presented token is reused and no new `refresh_token` cookie is set.
+      security:
+        - refreshCookieAuth: []
+      responses:
+        "204":
+          description: New access token issued
+          headers:
+            Set-Cookie:
+              description: >-
+                `session` is always set. `refresh_token` is set only when the
+                presented token had less than 24 hours remaining.
+              schema:
+                type: string
+                example: session=...; Path=/; HttpOnly; SameSite=Lax; Max-Age=900
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /auth/logout:
     post:
       tags: [Auth]
       operationId: logout
-      summary: Log out and clear session cookie
+      summary: Log out, revoke refresh tokens, and clear auth cookies
+      description: >-
+        Revokes every refresh token belonging to the authenticated user and
+        clears the `session` and `refresh_token` cookies.
       security:
         - cookieAuth: []
       responses:
         "204":
-          description: Logged out; session cookie cleared
+          description: Logged out; all refresh tokens revoked and auth cookies cleared
           headers:
             Set-Cookie:
-              description: Cleared session cookie
+              description: Cleared `session` and `refresh_token` cookies
               schema:
                 type: string
-                example: session=; Path=/; HttpOnly; Max-Age=0
+                example: session=; Path=/; HttpOnly; Max-Age=0, refresh_token=; Path=/api/auth; HttpOnly; Max-Age=0
         "401":
           $ref: "#/components/responses/Unauthorized"
         "500":
@@ -419,6 +454,14 @@ components:
       in: cookie
       name: session
       description: HttpOnly session cookie set on login/register
+
+    refreshCookieAuth:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+      description: >-
+        HttpOnly refresh token cookie (3 day lifetime) set on login/register and
+        when the token is rotated near expiry
 
   parameters:
     TaskId:
