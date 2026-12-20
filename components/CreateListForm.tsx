@@ -20,13 +20,13 @@ export default function CreateListForm({ onCreate }: Props) {
   return (
     <form onSubmit={handleSubmit} className="mt-4 border-t border-line-strong/70 pt-4">
       <label htmlFor="new-list-title" className="sr-only">
-        New list
+        New project
       </label>
       <input
         id="new-list-title"
         value={newListTitle}
         onChange={(e) => setNewListTitle(e.target.value)}
-        placeholder="+ New list"
+        placeholder="+ New project"
         className="h-10 w-full rounded-[14px] border border-white/80 bg-white/65 px-3.5 text-sm font-medium text-ink placeholder:text-muted transition-[border-color,background-color,box-shadow] duration-150 focus:border-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent/20"
       />
     </form>

@@ -1,35 +1,31 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import type { ListDto } from '@/types/list.types';
 import ListSidebarItem from './ListSidebarItem';
 import CreateListForm from './CreateListForm';
 
-const NO_LIST = 'none';
-
 type Props = {
   lists: ListDto[];
   listsLoading: boolean;
-  selectedListId: string | null;
-  error: string;
   isOpen: boolean;
-  onSelectList: (id: string | null) => void;
   onClose: () => void;
   onCreateList: (title: string) => Promise<boolean>;
-  onRenameList: (id: string, title: string) => Promise<boolean>;
-  onDeleteList: (id: string) => void;
+  onLogout: () => void;
 };
 
 export default function ListSidebar({
   lists,
   listsLoading,
-  selectedListId,
   isOpen,
-  onSelectList,
   onClose,
   onCreateList,
-  onRenameList,
-  onDeleteList,
+  onLogout,
 }: Props) {
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+
   return (
     <>
       <div
@@ -41,7 +37,7 @@ export default function ListSidebar({
       />
 
       <aside
-        aria-label="Lists"
+        aria-label="Sidebar"
         className={`fixed inset-y-0 left-0 z-40 flex w-[min(19rem,calc(100vw-2.5rem))] flex-col bg-sidebar px-4 pb-4 pt-4 transition-[transform,visibility] duration-300 ease-drawer motion-reduce:transition-none sm:px-5 sm:pb-5 sm:pt-5 md:static md:col-start-1 md:row-span-2 md:row-start-1 md:z-auto md:visible md:w-auto md:translate-x-0 md:border-r md:border-white/70 md:transition-none ${
           isOpen ? 'visible translate-x-0 shadow-dialog' : 'invisible -translate-x-full'
         }`}
@@ -64,7 +60,7 @@ export default function ListSidebar({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close lists"
+            aria-label="Close navigation"
             className="pressable flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-white/70 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:hidden"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -73,82 +69,72 @@ export default function ListSidebar({
           </button>
         </div>
 
-        <nav aria-label="Task lists" className="flex min-h-0 flex-1 flex-col">
-          <button
-            type="button"
-            onClick={() => { onSelectList(null); onClose(); }}
-            aria-current={selectedListId === null ? 'page' : undefined}
+        <nav aria-label="Main navigation" className="flex min-h-0 flex-1 flex-col">
+          <Link
+            href="/"
+            onClick={onClose}
+            aria-current={isHome ? 'page' : undefined}
             className={`pressable flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              selectedListId === null
+              isHome
                 ? 'bg-white text-ink shadow-pill'
                 : 'text-ink-soft hover:bg-white/60 hover:text-ink'
             }`}
           >
             <svg
-              className={`h-[18px] w-[18px] shrink-0 ${selectedListId === null ? 'text-accent-strong' : 'text-muted'}`}
+              className={`h-[18px] w-[18px] shrink-0 ${isHome ? 'text-accent-strong' : 'text-muted'}`}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={1.9}
               aria-hidden="true"
             >
-              <circle cx="12" cy="12" r="9" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8.2 12.2l2.5 2.5 5.1-5.2" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19v-8.5z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 20.5V14h5v6.5" />
             </svg>
-            <span className="truncate">All lists</span>
-          </button>
+            <span className="truncate">Home</span>
+          </Link>
 
           <p className="mb-2 mt-6 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-            Lists
+            Projects
           </p>
 
-          <div className="-mr-1 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
-            {listsLoading ? (
-              <div className="space-y-2 px-1" aria-hidden="true">
-                <div className="h-9 animate-pulse rounded-[14px] bg-white/65 motion-reduce:animate-none" />
-                <div className="h-9 w-4/5 animate-pulse rounded-[14px] bg-white/50 motion-reduce:animate-none" />
-              </div>
-            ) : lists.length === 0 ? (
-              <p className="px-3 py-2 text-xs font-medium text-muted">No lists yet</p>
-            ) : (
-              lists.map((list) => (
-                <ListSidebarItem
-                  key={list.id}
-                  list={list}
-                  isSelected={selectedListId === list.id}
-                  onSelect={(id) => { onSelectList(id); onClose(); }}
-                  onRename={onRenameList}
-                  onDelete={onDeleteList}
-                />
-              ))
-            )}
+          <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
+            <div className="space-y-1">
+              {listsLoading ? (
+                <div className="space-y-2 px-1" aria-hidden="true">
+                  <div className="h-9 animate-pulse rounded-[14px] bg-white/65 motion-reduce:animate-none" />
+                  <div className="h-9 w-4/5 animate-pulse rounded-[14px] bg-white/50 motion-reduce:animate-none" />
+                </div>
+              ) : lists.length === 0 ? (
+                <p className="px-3 py-2 text-xs font-medium text-muted">No projects yet</p>
+              ) : (
+                lists.map((list) => (
+                  <ListSidebarItem
+                    key={list.id}
+                    list={list}
+                    isSelected={pathname === `/projects/${list.id}`}
+                    onNavigate={onClose}
+                  />
+                ))
+              )}
+            </div>
 
-            <button
-              type="button"
-              onClick={() => { onSelectList(NO_LIST); onClose(); }}
-              aria-current={selectedListId === NO_LIST ? 'page' : undefined}
-              className={`pressable flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                selectedListId === NO_LIST
-                  ? 'bg-white text-ink shadow-pill'
-                  : 'text-ink-soft hover:bg-white/60 hover:text-ink'
-              }`}
-            >
-              <svg
-                className={`h-[18px] w-[18px] shrink-0 ${selectedListId === NO_LIST ? 'text-accent-strong' : 'text-muted'}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={1.9}
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="9" strokeDasharray="3.2 3.2" />
-              </svg>
-              <span className="truncate">No list tasks</span>
-            </button>
+            <CreateListForm onCreate={onCreateList} />
           </div>
         </nav>
 
-        <CreateListForm onCreate={onCreateList} />
+        <div className="mt-4 border-t border-line-strong/70 pt-4">
+          <button
+            type="button"
+            onClick={onLogout}
+            className="pressable flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-sm font-semibold text-ink-soft hover:bg-white/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <svg className="h-[18px] w-[18px] shrink-0 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H3" />
+            </svg>
+            <span className="truncate">Log out</span>
+          </button>
+        </div>
       </aside>
     </>
   );

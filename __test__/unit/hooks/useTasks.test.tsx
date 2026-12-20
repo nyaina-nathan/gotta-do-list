@@ -62,6 +62,18 @@ describe("useTasks", () => {
     expect(result.current.error).toBe("");
   });
 
+  it("uses a custom perPage when provided", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(listResult));
+
+    renderHook(() =>
+      useTasks({ page: 2, filter: "all", selectedListId: null, refreshKey: 0, perPage: 5 })
+    );
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("/api/tasks?page=2&perPage=5")
+    );
+  });
+
   it("builds active, done, list, and page query parameters", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: [], meta: { page: 3, perPage: 20, total: 0, totalPage: 0 } }));
 

@@ -77,7 +77,7 @@ export default function TaskForm({
 
       <div>
         <label htmlFor="task-list" className={LABEL_CLASS}>
-          List
+          Project
         </label>
         <select
           id="task-list"
@@ -86,7 +86,7 @@ export default function TaskForm({
           disabled={formLoading}
           className={FIELD_CLASS}
         >
-          <option value="">No list</option>
+          <option value="">No project</option>
           {lists.map((list) => (
             <option key={list.id} value={list.id}>
               {list.title}

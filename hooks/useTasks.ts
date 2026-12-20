@@ -11,6 +11,7 @@ export function useTasks(params: {
   filter: Filter;
   selectedListId: string | null;
   refreshKey: number;
+  perPage?: number;
 }) {
   const router = useRouter();
   const [tasks, setTasks] = useState<TaskDto[]>([]);
@@ -23,7 +24,7 @@ export function useTasks(params: {
 
     const q = new URLSearchParams();
     q.set('page', String(params.page));
-    q.set('perPage', '20');
+    q.set('perPage', String(params.perPage ?? 20));
     if (params.filter !== 'all') q.set('is_done', String(params.filter === 'done'));
     if (params.selectedListId) q.set('id_list', params.selectedListId);
 
@@ -53,7 +54,7 @@ export function useTasks(params: {
       });
 
     return () => { cancelled = true; };
-  }, [params.page, params.filter, params.selectedListId, params.refreshKey, router]);
+  }, [params.page, params.filter, params.selectedListId, params.perPage, params.refreshKey, router]);
 
   const toggleTask = useCallback(async (task: TaskDto) => {
     setTasks((prev) =>

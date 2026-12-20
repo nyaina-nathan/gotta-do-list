@@ -56,13 +56,13 @@ describe("TaskModal", () => {
     const { rerender, props } = setup();
 
     expect(screen.getByRole("heading", { name: "New task" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "No list" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "No project" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Work" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Home" })).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Changed" } });
     fireEvent.change(screen.getByLabelText("Deadline"), { target: { value: "2026-02-03T10:30" } });
-    fireEvent.change(screen.getByLabelText("List"), { target: { value: "list-2" } });
+    fireEvent.change(screen.getByLabelText("Project"), { target: { value: "list-2" } });
 
     expect(props.onFieldChange).toHaveBeenNthCalledWith(1, "title", "Changed");
     expect(props.onFieldChange).toHaveBeenNthCalledWith(2, "deadline", "2026-02-03T10:30");

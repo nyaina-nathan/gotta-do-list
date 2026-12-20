@@ -74,10 +74,6 @@
     transform: scale(0.97);
   }
 
-  .list-row .list-select {
-    padding-right: 4.75rem;
-  }
-
   .modal-backdrop {
     opacity: 1;
     transition: opacity 180ms ease;
@@ -113,26 +109,6 @@
   .task-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-card-hover);
-  }
-
-  .list-row .list-actions {
-    opacity: 0;
-    background-color: var(--color-panel);
-    box-shadow: var(--shadow-pill);
-    transition: opacity 150ms ease;
-  }
-
-  .list-row .list-select {
-    padding-right: 0.75rem;
-  }
-
-  .list-row:hover .list-actions,
-  .list-row:focus-within .list-actions {
-    opacity: 1;
-  }
-
-  .list-row:focus-within .list-select {
-    padding-right: 4.75rem;
   }
 }
 

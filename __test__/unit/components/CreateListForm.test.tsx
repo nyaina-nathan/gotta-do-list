@@ -7,7 +7,7 @@ describe("CreateListForm", () => {
   it("does nothing for an empty or whitespace title", () => {
     const onCreate = vi.fn().mockResolvedValue(true);
     render(<CreateListForm onCreate={onCreate} />);
-    const input = screen.getByPlaceholderText("+ New list");
+    const input = screen.getByPlaceholderText("+ New project");
 
     fireEvent.submit(input.closest("form")!);
     fireEvent.change(input, { target: { value: "   " } });
@@ -19,7 +19,7 @@ describe("CreateListForm", () => {
   it("submits a trimmed title and clears the input on success", async () => {
     const onCreate = vi.fn().mockResolvedValue(true);
     render(<CreateListForm onCreate={onCreate} />);
-    const input = screen.getByPlaceholderText("+ New list");
+    const input = screen.getByPlaceholderText("+ New project");
 
     fireEvent.change(input, { target: { value: "  Work  " } });
     fireEvent.submit(input.closest("form")!);
@@ -31,7 +31,7 @@ describe("CreateListForm", () => {
   it("keeps the input when creation fails", async () => {
     const onCreate = vi.fn().mockResolvedValue(false);
     render(<CreateListForm onCreate={onCreate} />);
-    const input = screen.getByPlaceholderText("+ New list");
+    const input = screen.getByPlaceholderText("+ New project");
 
     fireEvent.change(input, { target: { value: "Work" } });
     fireEvent.submit(input.closest("form")!);

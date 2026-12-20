@@ -1,9 +1,11 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { TaskDto, TaskListMeta } from '@/types/task.types';
 import type { Filter } from '@/hooks/useTasks';
 import FilterTabs from './FilterTabs';
 import TaskList from './TaskList';
+import TaskDateGroups from './TaskDateGroups';
 
 type Props = {
   tasks: TaskDto[];
@@ -12,7 +14,10 @@ type Props = {
   error: string;
   filter: Filter;
   page: number;
-  viewLabel: string;
+  title: string;
+  subtitle?: string;
+  titleActions?: ReactNode;
+  groupByDate?: boolean;
   onFilterChange: (f: Filter) => void;
   onToggle: (task: TaskDto) => void;
   onEdit: (task: TaskDto) => void;
@@ -34,7 +39,10 @@ export default function TaskBoard({
   error,
   filter,
   page,
-  viewLabel,
+  title,
+  subtitle,
+  titleActions,
+  groupByDate = false,
   onFilterChange,
   onToggle,
   onEdit,
@@ -52,13 +60,18 @@ export default function TaskBoard({
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-1 pb-4 sm:px-2 lg:pb-5">
           <div className="min-w-0 flex-1 basis-32">
-            <h2
-              id="tasks-heading"
-              className="text-[22px] font-bold tracking-[-0.04em] text-ink sm:text-[26px]"
-            >
-              Tasks
-            </h2>
-            <p className="mt-0.5 truncate text-xs font-medium text-muted">{viewLabel}</p>
+            <div className="flex min-w-0 items-center gap-2">
+              <h2
+                id="tasks-heading"
+                className="min-w-0 break-words text-[22px] font-bold tracking-[-0.04em] text-ink sm:text-[26px]"
+              >
+                {title}
+              </h2>
+              {titleActions}
+            </div>
+            {subtitle && (
+              <p className="mt-0.5 truncate text-xs font-medium text-muted">{subtitle}</p>
+            )}
           </div>
 
           <button
@@ -97,17 +110,31 @@ export default function TaskBoard({
           </div>
 
           <div className="flex flex-1 flex-col p-3 sm:p-4">
-            <TaskList
-              tasks={tasks}
-              meta={meta}
-              loading={loading}
-              page={page}
-              onToggle={onToggle}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onCreateTask={onCreateTask}
-              onPageChange={onPageChange}
-            />
+            {groupByDate ? (
+              <TaskDateGroups
+                tasks={tasks}
+                meta={meta}
+                loading={loading}
+                page={page}
+                onToggle={onToggle}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onCreateTask={onCreateTask}
+                onPageChange={onPageChange}
+              />
+            ) : (
+              <TaskList
+                tasks={tasks}
+                meta={meta}
+                loading={loading}
+                page={page}
+                onToggle={onToggle}
+                onEdit={onEdit}
+                onDelete={onDelete}
+                onCreateTask={onCreateTask}
+                onPageChange={onPageChange}
+              />
+            )}
           </div>
         </div>
       </section>
