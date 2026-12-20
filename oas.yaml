@@ -332,6 +332,12 @@ paths:
             minimum: 1
             maximum: 100
             default: 20
+        - name: isFavorite
+          in: query
+          required: false
+          description: Filter lists by favorite (pinned) status. Omit to return all lists.
+          schema:
+            type: boolean
       responses:
         "200":
           description: Paginated list of lists
@@ -339,6 +345,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ListListResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "500":
@@ -564,7 +572,7 @@ components:
 
     List:
       type: object
-      required: [id, id_user, title]
+      required: [id, id_user, title, isFavorite]
       properties:
         id:
           type: string
@@ -574,6 +582,9 @@ components:
           format: uuid
         title:
           type: string
+        isFavorite:
+          type: boolean
+          description: Whether the list is pinned by the user (max 5 per user)
 
     ListListMeta:
       type: object
@@ -622,6 +633,9 @@ components:
           type: string
           minLength: 1
           maxLength: 255
+        isFavorite:
+          type: boolean
+          description: Pin or unpin the list. Pinning a 6th list returns 409.
 
     TaskListMeta:
       type: object

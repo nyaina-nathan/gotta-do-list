@@ -44,7 +44,7 @@ Auth uses an httpOnly access-token cookie (JWT, 15-minute expiry) plus an httpOn
 | `GET` | `/tasks/{id}` | ✓ | Get task |
 | `PATCH` | `/tasks/{id}` | ✓ | Update task |
 | `DELETE` | `/tasks/{id}` | ✓ | Delete task |
-| `GET` | `/lists` | ✓ | List lists (`?page=`, `?perPage=`) |
+| `GET` | `/lists` | ✓ | List lists (`?isFavorite=`, `?page=`, `?perPage=`) |
 | `POST` | `/lists` | ✓ | Create list |
 | `GET` | `/lists/{id}` | ✓ | Get list |
 | `PATCH` | `/lists/{id}` | ✓ | Update list |

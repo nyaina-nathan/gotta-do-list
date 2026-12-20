@@ -2,6 +2,7 @@ export type ListDto = {
   id: string;
   id_user: string;
   title: string;
+  isFavorite: boolean;
 };
 
 export type CreateListInput = {
@@ -9,7 +10,13 @@ export type CreateListInput = {
 };
 
 export type UpdateListInput = {
-  title: string;
+  title?: string;
+  isFavorite?: boolean;
+};
+
+export type SetFavoriteResult = {
+  ok: boolean;
+  error?: string;
 };
 
 export type ListListMeta = {

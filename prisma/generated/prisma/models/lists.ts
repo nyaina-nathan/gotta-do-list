@@ -28,18 +28,21 @@ export type ListsMinAggregateOutputType = {
   id: string | null
   id_user: string | null
   title: string | null
+  is_favorite: boolean | null
 }
 
 export type ListsMaxAggregateOutputType = {
   id: string | null
   id_user: string | null
   title: string | null
+  is_favorite: boolean | null
 }
 
 export type ListsCountAggregateOutputType = {
   id: number
   id_user: number
   title: number
+  is_favorite: number
   _all: number
 }
 
@@ -48,18 +51,21 @@ export type ListsMinAggregateInputType = {
   id?: true
   id_user?: true
   title?: true
+  is_favorite?: true
 }
 
 export type ListsMaxAggregateInputType = {
   id?: true
   id_user?: true
   title?: true
+  is_favorite?: true
 }
 
 export type ListsCountAggregateInputType = {
   id?: true
   id_user?: true
   title?: true
+  is_favorite?: true
   _all?: true
 }
 
@@ -139,6 +145,7 @@ export type ListsGroupByOutputType = {
   id: string
   id_user: string
   title: string
+  is_favorite: boolean
   _count: ListsCountAggregateOutputType | null
   _min: ListsMinAggregateOutputType | null
   _max: ListsMaxAggregateOutputType | null
@@ -166,6 +173,7 @@ export type listsWhereInput = {
   id?: Prisma.UuidFilter<"lists"> | string
   id_user?: Prisma.UuidFilter<"lists"> | string
   title?: Prisma.StringFilter<"lists"> | string
+  is_favorite?: Prisma.BoolFilter<"lists"> | boolean
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   tasks?: Prisma.TasksListRelationFilter
 }
@@ -174,6 +182,7 @@ export type listsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   id_user?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  is_favorite?: Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
   tasks?: Prisma.tasksOrderByRelationAggregateInput
 }
@@ -186,6 +195,7 @@ export type listsWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.listsWhereInput | Prisma.listsWhereInput[]
   id_user?: Prisma.UuidFilter<"lists"> | string
   title?: Prisma.StringFilter<"lists"> | string
+  is_favorite?: Prisma.BoolFilter<"lists"> | boolean
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   tasks?: Prisma.TasksListRelationFilter
 }, "id" | "id_user_title">
@@ -194,6 +204,7 @@ export type listsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   id_user?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  is_favorite?: Prisma.SortOrder
   _count?: Prisma.listsCountOrderByAggregateInput
   _max?: Prisma.listsMaxOrderByAggregateInput
   _min?: Prisma.listsMinOrderByAggregateInput
@@ -206,11 +217,13 @@ export type listsScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"lists"> | string
   id_user?: Prisma.UuidWithAggregatesFilter<"lists"> | string
   title?: Prisma.StringWithAggregatesFilter<"lists"> | string
+  is_favorite?: Prisma.BoolWithAggregatesFilter<"lists"> | boolean
 }
 
 export type listsCreateInput = {
   id?: string
   title: string
+  is_favorite?: boolean
   users: Prisma.usersCreateNestedOneWithoutListsInput
   tasks?: Prisma.tasksCreateNestedManyWithoutListsInput
 }
@@ -219,12 +232,14 @@ export type listsUncheckedCreateInput = {
   id?: string
   id_user: string
   title: string
+  is_favorite?: boolean
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutListsInput
 }
 
 export type listsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.usersUpdateOneRequiredWithoutListsNestedInput
   tasks?: Prisma.tasksUpdateManyWithoutListsNestedInput
 }
@@ -233,6 +248,7 @@ export type listsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   id_user?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutListsNestedInput
 }
 
@@ -240,17 +256,20 @@ export type listsCreateManyInput = {
   id?: string
   id_user: string
   title: string
+  is_favorite?: boolean
 }
 
 export type listsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type listsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   id_user?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ListsNullableScalarRelationFilter = {
@@ -277,18 +296,21 @@ export type listsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   id_user?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  is_favorite?: Prisma.SortOrder
 }
 
 export type listsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   id_user?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  is_favorite?: Prisma.SortOrder
 }
 
 export type listsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   id_user?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  is_favorite?: Prisma.SortOrder
 }
 
 export type listsCreateNestedOneWithoutTasksInput = {
@@ -349,9 +371,14 @@ export type listsUncheckedUpdateManyWithoutUsersNestedInput = {
   deleteMany?: Prisma.listsScalarWhereInput | Prisma.listsScalarWhereInput[]
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type listsCreateWithoutTasksInput = {
   id?: string
   title: string
+  is_favorite?: boolean
   users: Prisma.usersCreateNestedOneWithoutListsInput
 }
 
@@ -359,6 +386,7 @@ export type listsUncheckedCreateWithoutTasksInput = {
   id?: string
   id_user: string
   title: string
+  is_favorite?: boolean
 }
 
 export type listsCreateOrConnectWithoutTasksInput = {
@@ -380,6 +408,7 @@ export type listsUpdateToOneWithWhereWithoutTasksInput = {
 export type listsUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   users?: Prisma.usersUpdateOneRequiredWithoutListsNestedInput
 }
 
@@ -387,17 +416,20 @@ export type listsUncheckedUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   id_user?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type listsCreateWithoutUsersInput = {
   id?: string
   title: string
+  is_favorite?: boolean
   tasks?: Prisma.tasksCreateNestedManyWithoutListsInput
 }
 
 export type listsUncheckedCreateWithoutUsersInput = {
   id?: string
   title: string
+  is_favorite?: boolean
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutListsInput
 }
 
@@ -434,28 +466,33 @@ export type listsScalarWhereInput = {
   id?: Prisma.UuidFilter<"lists"> | string
   id_user?: Prisma.UuidFilter<"lists"> | string
   title?: Prisma.StringFilter<"lists"> | string
+  is_favorite?: Prisma.BoolFilter<"lists"> | boolean
 }
 
 export type listsCreateManyUsersInput = {
   id?: string
   title: string
+  is_favorite?: boolean
 }
 
 export type listsUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tasks?: Prisma.tasksUpdateManyWithoutListsNestedInput
 }
 
 export type listsUncheckedUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutListsNestedInput
 }
 
 export type listsUncheckedUpdateManyWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  is_favorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -493,6 +530,7 @@ export type listsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   id_user?: boolean
   title?: boolean
+  is_favorite?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.lists$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.ListsCountOutputTypeDefaultArgs<ExtArgs>
@@ -502,6 +540,7 @@ export type listsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   id_user?: boolean
   title?: boolean
+  is_favorite?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lists"]>
 
@@ -509,6 +548,7 @@ export type listsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   id_user?: boolean
   title?: boolean
+  is_favorite?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lists"]>
 
@@ -516,9 +556,10 @@ export type listsSelectScalar = {
   id?: boolean
   id_user?: boolean
   title?: boolean
+  is_favorite?: boolean
 }
 
-export type listsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "id_user" | "title", ExtArgs["result"]["lists"]>
+export type listsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "id_user" | "title" | "is_favorite", ExtArgs["result"]["lists"]>
 export type listsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.lists$tasksArgs<ExtArgs>
@@ -541,6 +582,7 @@ export type $listsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: string
     id_user: string
     title: string
+    is_favorite: boolean
   }, ExtArgs["result"]["lists"]>
   composites: {}
 }
@@ -969,6 +1011,7 @@ export interface listsFieldRefs {
   readonly id: Prisma.FieldRef<"lists", 'String'>
   readonly id_user: Prisma.FieldRef<"lists", 'String'>
   readonly title: Prisma.FieldRef<"lists", 'String'>
+  readonly is_favorite: Prisma.FieldRef<"lists", 'Boolean'>
 }
     
 

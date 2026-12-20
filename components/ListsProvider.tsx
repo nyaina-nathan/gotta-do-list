@@ -6,7 +6,7 @@ import { ListsContext } from '@/hooks/useListsContext';
 
 export default function ListsProvider({ children }: { children: ReactNode }) {
   const [refreshKey, setRefreshKey] = useState(0);
-  const { lists, listsLoading, createList, renameList, deleteList } = useLists(refreshKey);
+  const { lists, listsLoading, createList, renameList, deleteList, setFavorite } = useLists(refreshKey);
 
   const refreshLists = useCallback(() => {
     setRefreshKey((key) => key + 1);
@@ -31,9 +31,10 @@ export default function ListsProvider({ children }: { children: ReactNode }) {
       createList: handleCreateList,
       renameList,
       deleteList: handleDeleteList,
+      setFavorite,
       refreshLists,
     }),
-    [lists, listsLoading, handleCreateList, renameList, handleDeleteList, refreshLists]
+    [lists, listsLoading, handleCreateList, renameList, handleDeleteList, setFavorite, refreshLists]
   );
 
   return <ListsContext.Provider value={value}>{children}</ListsContext.Provider>;

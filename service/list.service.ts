@@ -2,10 +2,13 @@ import { prisma } from "@/libs/prisma";
 import { AppError } from "@/libs/AppError";
 import type { ListDto, CreateListInput, UpdateListInput, ListListResult } from "@/types/list.types";
 
+const MAX_FAVORITE_LISTS = 5;
+
 type ListRow = {
   id: string;
   id_user: string;
   title: string;
+  is_favorite: boolean;
 };
 
 function toDto(list: ListRow): ListDto {
@@ -13,6 +16,7 @@ function toDto(list: ListRow): ListDto {
     id: list.id,
     id_user: list.id_user,
     title: list.title,
+    isFavorite: list.is_favorite,
   };
 }
 
@@ -22,7 +26,7 @@ function badRequest(message: string): never {
 
 export async function listLists(
   userId: string,
-  params: { page?: number; perPage?: number }
+  params: { page?: number; perPage?: number; isFavorite?: boolean }
 ): Promise<ListListResult> {
   const page = params.page ?? 1;
   const perPage = params.perPage ?? 20;
@@ -30,7 +34,10 @@ export async function listLists(
   if (page < 1) badRequest("page must be >= 1");
   if (perPage < 1 || perPage > 100) badRequest("perPage must be between 1 and 100");
 
-  const where = { id_user: userId };
+  const where = {
+    id_user: userId,
+    ...(params.isFavorite !== undefined ? { is_favorite: params.isFavorite } : {}),
+  };
 
   const [total, rows] = await Promise.all([
     prisma.lists.count({ where }),
@@ -99,23 +106,46 @@ export async function getList(userId: string, listId: string): Promise<ListDto> 
 }
 
 export async function updateList(userId: string, listId: string, raw: unknown): Promise<ListDto> {
-  await findListOwnership(listId, userId);
+  const existing = await findListOwnership(listId, userId);
 
   const input = raw as Partial<UpdateListInput>;
-  const allowed = new Set(["title"]);
+  const allowed = new Set(["title", "isFavorite"]);
   for (const key of Object.keys(input)) {
     if (!allowed.has(key)) badRequest(`unknown field: ${key}`);
   }
 
   if (Object.keys(input).length === 0) badRequest("at least one field must be provided");
 
-  const title = typeof input.title === "string" ? input.title.trim() : "";
-  if (!title) badRequest("title must not be empty");
+  const data: { title?: string; is_favorite?: boolean } = {};
+
+  if (input.title !== undefined) {
+    const title = typeof input.title === "string" ? input.title.trim() : "";
+    if (!title) badRequest("title must not be empty");
+    data.title = title;
+  }
+
+  if (input.isFavorite !== undefined) {
+    if (typeof input.isFavorite !== "boolean") badRequest("isFavorite must be a boolean");
+    data.is_favorite = input.isFavorite;
+  }
+
+  const shouldCheckFavoriteLimit = input.isFavorite === true && !existing.is_favorite;
 
   try {
-    const updated = await prisma.lists.update({
-      where: { id: listId },
-      data: { title },
+    const updated = await prisma.$transaction(async (tx) => {
+      if (shouldCheckFavoriteLimit) {
+        const favoriteCount = await tx.lists.count({
+          where: { id_user: userId, is_favorite: true },
+        });
+        if (favoriteCount >= MAX_FAVORITE_LISTS) {
+          throw new AppError("Conflict", 409, "lists", "You can pin at most 5 projects");
+        }
+      }
+
+      return tx.lists.update({
+        where: { id: listId },
+        data,
+      });
     });
     return toDto(updated);
   } catch (error) {

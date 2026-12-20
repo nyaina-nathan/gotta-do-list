@@ -18,12 +18,12 @@ describe("list.service with PostgreSQL", () => {
     const user = await createUser();
 
     const created = await createList(user.id, { title: "  Work  " });
-    expect(created).toEqual({ id: created.id, id_user: user.id, title: "Work" });
+    expect(created).toEqual({ id: created.id, id_user: user.id, title: "Work", isFavorite: false });
 
     await expect(getList(user.id, created.id)).resolves.toEqual(created);
 
     const updated = await updateList(user.id, created.id, { title: "  Job  " });
-    expect(updated).toEqual({ id: created.id, id_user: user.id, title: "Job" });
+    expect(updated).toEqual({ id: created.id, id_user: user.id, title: "Job", isFavorite: false });
     await expect(getList(user.id, created.id)).resolves.toEqual(updated);
 
     await deleteList(user.id, created.id);
@@ -46,8 +46,8 @@ describe("list.service with PostgreSQL", () => {
 
     expect(firstPage).toEqual({
       data: [
-        { id: expect.any(String), id_user: user.id, title: "Alpha" },
-        { id: expect.any(String), id_user: user.id, title: "Middle" },
+        { id: expect.any(String), id_user: user.id, title: "Alpha", isFavorite: false },
+        { id: expect.any(String), id_user: user.id, title: "Middle", isFavorite: false },
       ],
       meta: { page: 1, perPage: 2, total: 3, totalPage: 2 },
     });
@@ -69,6 +69,53 @@ describe("list.service with PostgreSQL", () => {
     await expect(listLists(user.id, {})).resolves.toEqual({
       data: [],
       meta: { page: 1, perPage: 20, total: 0, totalPage: 0 },
+    });
+  });
+
+  it("filters lists by favorite status", async () => {
+    const user = await createUser();
+    const pinned = await seedList(user.id, "Pinned");
+    await seedList(user.id, "Regular");
+    await updateList(user.id, pinned.id, { isFavorite: true });
+
+    const favorites = await listLists(user.id, { isFavorite: true });
+    expect(favorites.data.map((list) => list.title)).toEqual(["Pinned"]);
+    expect(favorites.data[0].isFavorite).toBe(true);
+    expect(favorites.meta.total).toBe(1);
+
+    const others = await listLists(user.id, { isFavorite: false });
+    expect(others.data.map((list) => list.title)).toEqual(["Regular"]);
+    expect(others.data[0].isFavorite).toBe(false);
+    expect(others.meta.total).toBe(1);
+  });
+
+  it("allows pinning up to 5 lists and rejects the 6th", async () => {
+    const user = await createUser();
+    const created = [];
+    for (let i = 1; i <= 6; i += 1) {
+      created.push(await seedList(user.id, `List ${i}`));
+    }
+
+    for (const list of created.slice(0, 5)) {
+      await expect(updateList(user.id, list.id, { isFavorite: true })).resolves.toMatchObject({
+        isFavorite: true,
+      });
+    }
+
+    await expect(updateList(user.id, created[5].id, { isFavorite: true })).rejects.toMatchObject({
+      status: 409,
+      origin: "lists",
+      message: "You can pin at most 5 projects",
+    });
+    expect(await prisma.lists.findUnique({ where: { id: created[5].id } })).toMatchObject({
+      is_favorite: false,
+    });
+
+    await expect(updateList(user.id, created[0].id, { isFavorite: false })).resolves.toMatchObject({
+      isFavorite: false,
+    });
+    await expect(updateList(user.id, created[5].id, { isFavorite: true })).resolves.toMatchObject({
+      isFavorite: true,
     });
   });
 

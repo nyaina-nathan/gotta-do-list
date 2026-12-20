@@ -23,6 +23,7 @@ export default function ListSidebar({
   const pathname = usePathname();
   const isHome = pathname === '/';
   const isProjects = pathname === '/projects';
+  const favoriteLists = lists.filter((list) => list.isFavorite);
 
   return (
     <>
@@ -122,10 +123,10 @@ export default function ListSidebar({
                   <div className="h-9 animate-pulse rounded-[14px] bg-white/65 motion-reduce:animate-none" />
                   <div className="h-9 w-4/5 animate-pulse rounded-[14px] bg-white/50 motion-reduce:animate-none" />
                 </div>
-              ) : lists.length === 0 ? (
-                <p className="px-3 py-2 text-xs font-medium text-muted">No projects yet</p>
+              ) : favoriteLists.length === 0 ? (
+                <p className="px-3 py-2 text-xs font-medium text-muted">No pinned projects</p>
               ) : (
-                lists.map((list) => (
+                favoriteLists.map((list) => (
                   <ListSidebarItem
                     key={list.id}
                     list={list}

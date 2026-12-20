@@ -10,6 +10,8 @@ export const GET = withErrorHandler(async (req) => {
   const { searchParams } = new URL(req.url);
   const page = searchParams.get("page") ? Number(searchParams.get("page")) : undefined;
   const perPage = searchParams.get("perPage") ? Number(searchParams.get("perPage")) : undefined;
+  const isFavoriteRaw = searchParams.get("isFavorite");
+  let isFavorite: boolean | undefined;
 
   if (page !== undefined && (!Number.isInteger(page) || page < 1)) {
     throw new AppError("Bad Request", 400, "validation", "page must be a positive integer");
@@ -17,8 +19,14 @@ export const GET = withErrorHandler(async (req) => {
   if (perPage !== undefined && (!Number.isInteger(perPage) || perPage < 1 || perPage > 100)) {
     throw new AppError("Bad Request", 400, "validation", "perPage must be an integer between 1 and 100");
   }
+  if (isFavoriteRaw !== null) {
+    if (isFavoriteRaw !== "true" && isFavoriteRaw !== "false") {
+      throw new AppError("Bad Request", 400, "validation", "isFavorite must be true or false");
+    }
+    isFavorite = isFavoriteRaw === "true";
+  }
 
-  const result = await listLists(userId, { page, perPage });
+  const result = await listLists(userId, { page, perPage, isFavorite });
   return NextResponse.json(result, { status: 200 });
 });
 

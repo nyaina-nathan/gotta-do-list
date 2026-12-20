@@ -7,8 +7,8 @@ import type { FormData } from "@/hooks/useTaskModal";
 import type { ListDto } from "@/types/list.types";
 
 const lists: ListDto[] = [
-  { id: "list-1", id_user: "user-1", title: "Work" },
-  { id: "list-2", id_user: "user-1", title: "Home" },
+  { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false },
+  { id: "list-2", id_user: "user-1", title: "Home", isFavorite: false },
 ];
 
 const baseFormData: FormData = {

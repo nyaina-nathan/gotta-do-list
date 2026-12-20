@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import type { ListDto } from '@/types/list.types';
+import type { ListDto, SetFavoriteResult } from '@/types/list.types';
 
 export type ListsContextValue = {
   lists: ListDto[];
@@ -9,6 +9,7 @@ export type ListsContextValue = {
   createList: (title: string) => Promise<boolean>;
   renameList: (id: string, title: string) => Promise<boolean>;
   deleteList: (id: string) => Promise<boolean>;
+  setFavorite: (id: string, isFavorite: boolean) => Promise<SetFavoriteResult>;
   refreshLists: () => void;
 };
 

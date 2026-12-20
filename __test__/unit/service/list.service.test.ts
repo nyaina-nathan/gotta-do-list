@@ -13,6 +13,7 @@ const prismaMock = vi.hoisted(() => ({
   tasks: {
     updateMany: vi.fn(),
   },
+  $transaction: vi.fn(),
 }));
 
 vi.mock("@/libs/prisma", () => ({ prisma: prismaMock }));
@@ -25,8 +26,8 @@ import {
   updateList,
 } from "@/service/list.service";
 
-const list = { id: "list-1", id_user: "user-1", title: "Work" };
-const listDto = { id: "list-1", id_user: "user-1", title: "Work" };
+const list = { id: "list-1", id_user: "user-1", title: "Work", is_favorite: false };
+const listDto = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false };
 
 async function expectError(
   promise: Promise<unknown>,
@@ -40,6 +41,9 @@ async function expectError(
 describe("list.service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    prismaMock.$transaction.mockImplementation(
+      async (callback: (tx: typeof prismaMock) => unknown) => callback(prismaMock)
+    );
   });
 
   describe("listLists", () => {
@@ -78,6 +82,23 @@ describe("list.service", () => {
         data: [listDto],
         meta: { page: 2, perPage: 2, total: 5, totalPage: 3 },
       });
+    });
+
+    it.each([true, false])("filters by is_favorite=%s when isFavorite is provided", async (isFavorite) => {
+      prismaMock.lists.count.mockResolvedValue(1);
+      prismaMock.lists.findMany.mockResolvedValue([{ ...list, is_favorite: isFavorite }]);
+
+      const result = await listLists("user-1", { isFavorite });
+
+      const where = { id_user: "user-1", is_favorite: isFavorite };
+      expect(prismaMock.lists.count).toHaveBeenCalledWith({ where });
+      expect(prismaMock.lists.findMany).toHaveBeenCalledWith({
+        where,
+        orderBy: { title: "asc" },
+        skip: 0,
+        take: 20,
+      });
+      expect(result.data).toEqual([{ ...listDto, isFavorite }]);
     });
 
     it("rejects page below 1", async () => {
@@ -219,6 +240,82 @@ describe("list.service", () => {
         });
       }
     );
+
+    it("rejects a non-boolean isFavorite", async () => {
+      await expectError(updateList("user-1", "list-1", { isFavorite: "true" }), {
+        status: 400,
+        origin: "validation",
+        message: "isFavorite must be a boolean",
+      });
+      expect(prismaMock.lists.update).not.toHaveBeenCalled();
+    });
+
+    it("pins a list when the user has fewer than 5 favorites", async () => {
+      prismaMock.lists.count.mockResolvedValue(4);
+      prismaMock.lists.update.mockResolvedValue({ ...list, is_favorite: true });
+
+      const result = await updateList("user-1", "list-1", { isFavorite: true });
+
+      expect(prismaMock.lists.count).toHaveBeenCalledWith({
+        where: { id_user: "user-1", is_favorite: true },
+      });
+      expect(prismaMock.lists.update).toHaveBeenCalledWith({
+        where: { id: "list-1" },
+        data: { is_favorite: true },
+      });
+      expect(result).toEqual({ ...listDto, isFavorite: true });
+    });
+
+    it("rejects pinning a 6th favorite with 409", async () => {
+      prismaMock.lists.count.mockResolvedValue(5);
+
+      await expectError(updateList("user-1", "list-1", { isFavorite: true }), {
+        status: 409,
+        origin: "lists",
+        message: "You can pin at most 5 projects",
+      });
+      expect(prismaMock.lists.update).not.toHaveBeenCalled();
+    });
+
+    it("allows re-pinning an already favorite list at the limit without counting", async () => {
+      prismaMock.lists.findUnique.mockResolvedValue({ ...list, is_favorite: true });
+      prismaMock.lists.update.mockResolvedValue({ ...list, is_favorite: true });
+
+      await updateList("user-1", "list-1", { isFavorite: true });
+
+      expect(prismaMock.lists.count).not.toHaveBeenCalled();
+      expect(prismaMock.lists.update).toHaveBeenCalledWith({
+        where: { id: "list-1" },
+        data: { is_favorite: true },
+      });
+    });
+
+    it("unpins a list without checking the favorite limit", async () => {
+      prismaMock.lists.findUnique.mockResolvedValue({ ...list, is_favorite: true });
+      prismaMock.lists.update.mockResolvedValue({ ...list, is_favorite: false });
+
+      const result = await updateList("user-1", "list-1", { isFavorite: false });
+
+      expect(prismaMock.lists.count).not.toHaveBeenCalled();
+      expect(prismaMock.lists.update).toHaveBeenCalledWith({
+        where: { id: "list-1" },
+        data: { is_favorite: false },
+      });
+      expect(result).toEqual(listDto);
+    });
+
+    it("updates title and favorite together", async () => {
+      prismaMock.lists.count.mockResolvedValue(0);
+      prismaMock.lists.update.mockResolvedValue({ ...list, title: "Job", is_favorite: true });
+
+      const result = await updateList("user-1", "list-1", { title: " Job ", isFavorite: true });
+
+      expect(prismaMock.lists.update).toHaveBeenCalledWith({
+        where: { id: "list-1" },
+        data: { title: "Job", is_favorite: true },
+      });
+      expect(result).toEqual({ ...listDto, title: "Job", isFavorite: true });
+    });
 
     it("checks ownership before validating the body", async () => {
       prismaMock.lists.findUnique.mockResolvedValue({ ...list, id_user: "user-2" });

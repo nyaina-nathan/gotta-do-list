@@ -768,7 +768,8 @@ export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof Us
 export const ListsScalarFieldEnum = {
   id: 'id',
   id_user: 'id_user',
-  title: 'title'
+  title: 'title',
+  is_favorite: 'is_favorite'
 } as const
 
 export type ListsScalarFieldEnum = (typeof ListsScalarFieldEnum)[keyof typeof ListsScalarFieldEnum]

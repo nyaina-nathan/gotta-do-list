@@ -6,8 +6,8 @@ import type { ListDto } from "@/types/list.types";
 import { useLists } from "@/hooks/useLists";
 
 const lists: ListDto[] = [
-  { id: "list-1", id_user: "user-1", title: "Work" },
-  { id: "list-2", id_user: "user-1", title: "Home" },
+  { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false },
+  { id: "list-2", id_user: "user-1", title: "Home", isFavorite: false },
 ];
 
 function jsonResponse(body: unknown, init: { ok?: boolean; status?: number } = {}) {
@@ -152,6 +152,97 @@ describe("useLists", () => {
     });
 
     expect(ok).toBe(false);
+  });
+
+  it("pins a list with PATCH isFavorite and updates it locally", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ data: lists }))
+      .mockResolvedValueOnce(jsonResponse({ ...lists[0], isFavorite: true }));
+
+    const { result } = renderHook(() => useLists(0));
+    await waitFor(() => expect(result.current.listsLoading).toBe(false));
+
+    let outcome = { ok: false, error: "unset" };
+    await act(async () => {
+      outcome = await result.current.setFavorite("list-1", true);
+    });
+
+    expect(outcome).toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenLastCalledWith("/api/lists/list-1", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isFavorite: true }),
+    });
+    expect(result.current.lists).toEqual([
+      { ...lists[0], isFavorite: true },
+      lists[1],
+    ]);
+  });
+
+  it("unpins a list with PATCH isFavorite false", async () => {
+    const favorited = [{ ...lists[0], isFavorite: true }, lists[1]];
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ data: favorited }))
+      .mockResolvedValueOnce(jsonResponse({ ...lists[0], isFavorite: false }));
+
+    const { result } = renderHook(() => useLists(0));
+    await waitFor(() => expect(result.current.listsLoading).toBe(false));
+
+    await act(async () => {
+      expect(await result.current.setFavorite("list-1", false)).toEqual({ ok: true });
+    });
+
+    expect(fetchMock).toHaveBeenLastCalledWith("/api/lists/list-1", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isFavorite: false }),
+    });
+    expect(result.current.lists).toEqual(lists);
+  });
+
+  it("returns the API error message and keeps lists unchanged when pinning fails", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ data: lists }))
+      .mockResolvedValueOnce(
+        jsonResponse({ message: "You can pin at most 5 projects" }, { ok: false, status: 409 })
+      );
+
+    const { result } = renderHook(() => useLists(0));
+    await waitFor(() => expect(result.current.listsLoading).toBe(false));
+
+    let outcome = { ok: true, error: "unset" };
+    await act(async () => {
+      outcome = await result.current.setFavorite("list-1", true);
+    });
+
+    expect(outcome).toEqual({ ok: false, error: "You can pin at most 5 projects" });
+    expect(result.current.lists).toEqual(lists);
+  });
+
+  it("falls back to a generic error when setFavorite fails without JSON or rejects", async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ data: lists }))
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        json: vi.fn().mockRejectedValue(new Error("bad json")),
+      } as unknown as Response)
+      .mockRejectedValueOnce(new Error("offline"));
+
+    const { result } = renderHook(() => useLists(0));
+    await waitFor(() => expect(result.current.listsLoading).toBe(false));
+
+    await act(async () => {
+      expect(await result.current.setFavorite("list-1", true)).toEqual({
+        ok: false,
+        error: "Failed to update favorite",
+      });
+      expect(await result.current.setFavorite("list-1", true)).toEqual({
+        ok: false,
+        error: "Failed to update favorite",
+      });
+    });
+    expect(result.current.lists).toEqual(lists);
   });
 
   it("refetches when refreshKey changes", async () => {

@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ProjectActions from "@/components/ProjectActions";
 
-const project = { id: "list-1", id_user: "user-1", title: "Work" };
+const project = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false };
 
 function setup(overrides: Partial<React.ComponentProps<typeof ProjectActions>> = {}) {
   const props: React.ComponentProps<typeof ProjectActions> = {

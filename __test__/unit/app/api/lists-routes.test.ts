@@ -21,7 +21,7 @@ import {
   PATCH as listPATCH,
 } from "@/app/api/lists/[id]/route";
 
-const list = { id: "list-1", id_user: "user-1", title: "Work" };
+const list = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false };
 const meta = { page: 1, perPage: 20, total: 1, totalPage: 1 };
 
 function request(
@@ -65,7 +65,11 @@ describe("list routes", () => {
 
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({ data: [list], meta });
-      expect(service.listLists).toHaveBeenCalledWith("user-1", { page: 2, perPage: 5 });
+      expect(service.listLists).toHaveBeenCalledWith("user-1", {
+        page: 2,
+        perPage: 5,
+        isFavorite: undefined,
+      });
     });
 
     it("maps absent pagination parameters to undefined", async () => {
@@ -76,7 +80,41 @@ describe("list routes", () => {
       expect(service.listLists).toHaveBeenCalledWith("user-1", {
         page: undefined,
         perPage: undefined,
+        isFavorite: undefined,
       });
+    });
+
+    it.each([
+      ["true", true],
+      ["false", false],
+    ])("parses isFavorite=%s into %s", async (raw, expected) => {
+      service.listLists.mockResolvedValue({ data: [], meta: { ...meta, total: 0, totalPage: 0 } });
+
+      const response = await listsGET(
+        request(`http://localhost/api/lists?isFavorite=${raw}`),
+        { params: Promise.resolve({}) }
+      );
+
+      expect(response.status).toBe(200);
+      expect(service.listLists).toHaveBeenCalledWith("user-1", {
+        page: undefined,
+        perPage: undefined,
+        isFavorite: expected,
+      });
+    });
+
+    it.each(["maybe", "1", "TRUE", ""])("rejects invalid isFavorite=%s", async (isFavorite) => {
+      const response = await listsGET(
+        request(`http://localhost/api/lists?isFavorite=${isFavorite}`),
+        { params: Promise.resolve({}) }
+      );
+
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toMatchObject({
+        origin: "validation",
+        message: "isFavorite must be true or false",
+      });
+      expect(service.listLists).not.toHaveBeenCalled();
     });
 
     it.each(["abc", "0", "-1", "1.5", "Infinity"])("rejects invalid page=%s", async (page) => {
@@ -222,6 +260,42 @@ describe("list routes", () => {
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({ ...list, title: "Renamed" });
       expect(service.updateList).toHaveBeenCalledWith("user-1", "list-1", { title: "Renamed" });
+    });
+
+    it("PATCH forwards isFavorite and returns the updated list", async () => {
+      service.updateList.mockResolvedValue({ ...list, isFavorite: true });
+
+      const response = await listPATCH(
+        request("http://localhost/api/lists/list-1", {
+          method: "PATCH",
+          body: JSON.stringify({ isFavorite: true }),
+        }),
+        idContext
+      );
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toEqual({ ...list, isFavorite: true });
+      expect(service.updateList).toHaveBeenCalledWith("user-1", "list-1", { isFavorite: true });
+    });
+
+    it("PATCH passes the 5-favorite limit conflict through", async () => {
+      service.updateList.mockRejectedValue(
+        new AppError("Conflict", 409, "lists", "You can pin at most 5 projects")
+      );
+
+      const response = await listPATCH(
+        request("http://localhost/api/lists/list-1", {
+          method: "PATCH",
+          body: JSON.stringify({ isFavorite: true }),
+        }),
+        idContext
+      );
+
+      expect(response.status).toBe(409);
+      await expect(response.json()).resolves.toMatchObject({
+        origin: "lists",
+        message: "You can pin at most 5 projects",
+      });
     });
 
     it("PATCH returns 400 for malformed JSON", async () => {

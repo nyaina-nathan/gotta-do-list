@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { ListDto } from '@/types/list.types';
+import type { ListDto, SetFavoriteResult } from '@/types/list.types';
 
 export function useLists(refreshKey: number) {
   const [lists, setLists] = useState<ListDto[]>([]);
@@ -66,5 +66,26 @@ export function useLists(refreshKey: number) {
     }
   }, []);
 
-  return { lists, listsLoading, createList, renameList, deleteList };
+  const setFavorite = useCallback(async (listId: string, isFavorite: boolean): Promise<SetFavoriteResult> => {
+    try {
+      const res = await fetch(`/api/lists/${listId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isFavorite }),
+      });
+      if (res.ok) {
+        setLists((prev) => prev.map((l) => (l.id === listId ? { ...l, isFavorite } : l)));
+        return { ok: true };
+      }
+      const data = await res.json().catch(() => ({}));
+      return {
+        ok: false,
+        error: typeof data.message === 'string' ? data.message : 'Failed to update favorite',
+      };
+    } catch {
+      return { ok: false, error: 'Failed to update favorite' };
+    }
+  }, []);
+
+  return { lists, listsLoading, createList, renameList, deleteList, setFavorite };
 }

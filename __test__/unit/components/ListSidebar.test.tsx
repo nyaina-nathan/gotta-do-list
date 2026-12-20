@@ -37,8 +37,8 @@ import ListSidebar from "@/components/ListSidebar";
 import type { ListDto } from "@/types/list.types";
 
 const lists: ListDto[] = [
-  { id: "list-1", id_user: "user-1", title: "Work" },
-  { id: "list-2", id_user: "user-1", title: "Errands" },
+  { id: "list-1", id_user: "user-1", title: "Work", isFavorite: true },
+  { id: "list-2", id_user: "user-1", title: "Errands", isFavorite: false },
 ];
 
 function setup(overrides: Partial<ComponentProps<typeof ListSidebar>> = {}) {
@@ -73,7 +73,8 @@ describe("ListSidebar", () => {
     expect(projects).not.toHaveAttribute("aria-current");
 
     expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/projects/list-1");
-    expect(screen.getByRole("link", { name: "Errands" })).toHaveAttribute("href", "/projects/list-2");
+    expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current");
+    expect(screen.queryByRole("link", { name: "Errands" })).not.toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -91,14 +92,21 @@ describe("ListSidebar", () => {
     expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current");
   });
 
+  it("shows only pinned projects below the projects button", () => {
+    setup();
+
+    expect(screen.getByRole("link", { name: "Work" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Errands" })).not.toBeInTheDocument();
+  });
+
   it("highlights the matching project route", () => {
-    pathname.current = "/projects/list-2";
+    pathname.current = "/projects/list-1";
     setup();
 
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "Projects" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "Errands" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("link", { name: "Errands" })).not.toBeInTheDocument();
   });
 
   it("calls onLogout and closes navigation when links are clicked", () => {
@@ -123,9 +131,9 @@ describe("ListSidebar", () => {
       onLogout: vi.fn(),
     };
     const { rerender } = render(<ListSidebar {...baseProps} />);
-    expect(screen.queryByText("No projects yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("No pinned projects")).not.toBeInTheDocument();
 
     rerender(<ListSidebar {...baseProps} listsLoading={false} />);
-    expect(screen.getByText("No projects yet")).toBeInTheDocument();
+    expect(screen.getByText("No pinned projects")).toBeInTheDocument();
   });
 });

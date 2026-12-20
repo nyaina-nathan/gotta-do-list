@@ -29,7 +29,7 @@ vi.mock("next/link", () => ({
 
 import ListSidebarItem from "@/components/ListSidebarItem";
 
-const list = { id: "list-1", id_user: "user-1", title: "Work" };
+const list = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false };
 
 describe("ListSidebarItem", () => {
   it("links to the project page and is not current when unselected", () => {

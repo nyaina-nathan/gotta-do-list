@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useListsContext } from '@/hooks/useListsContext';
 import CreateListForm from '@/components/CreateListForm';
 import ProjectCard from '@/components/ProjectCard';
@@ -8,8 +8,17 @@ import ProjectCard from '@/components/ProjectCard';
 const GRID_CLASS = 'grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 wide:grid-cols-4!';
 
 export default function ProjectsPage() {
-  const { lists, listsLoading, createList, renameList, deleteList } = useListsContext();
+  const { lists, listsLoading, createList, renameList, deleteList, setFavorite } = useListsContext();
   const [error, setError] = useState('');
+
+  const sortedLists = useMemo(
+    () =>
+      [...lists].sort((a, b) => {
+        if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1;
+        return a.title.localeCompare(b.title);
+      }),
+    [lists]
+  );
 
   const handleCreate = useCallback(async (title: string) => {
     setError('');
@@ -35,6 +44,15 @@ export default function ProjectsPage() {
     const ok = await deleteList(id);
     if (!ok) setError('Failed to delete project');
   }, [deleteList]);
+
+  const handleToggleFavorite = useCallback(async (id: string, isFavorite: boolean) => {
+    setError('');
+    const result = await setFavorite(id, isFavorite);
+    if (!result.ok) {
+      setError(result.error ?? 'Failed to update favorite');
+    }
+    return result.ok;
+  }, [setFavorite]);
 
   return (
     <main className="flex min-h-0 flex-col px-3 pb-3 sm:px-5 sm:pb-5 md:col-start-2 md:row-start-2 md:overflow-y-auto md:pt-0 lg:px-6 lg:pb-6">
@@ -110,12 +128,13 @@ export default function ProjectsPage() {
               </div>
             ) : (
               <div className={GRID_CLASS}>
-                {lists.map((project) => (
+                {sortedLists.map((project) => (
                   <ProjectCard
                     key={project.id}
                     project={project}
                     onRename={handleRename}
                     onDelete={handleDelete}
+                    onToggleFavorite={handleToggleFavorite}
                   />
                 ))}
               </div>

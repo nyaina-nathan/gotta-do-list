@@ -45,7 +45,7 @@ describe("list routes with PostgreSQL", () => {
     );
     expect(created.status).toBe(201);
     const list = await created.json();
-    expect(list).toEqual({ id: expect.any(String), id_user: user.id, title: "Work" });
+    expect(list).toEqual({ id: expect.any(String), id_user: user.id, title: "Work", isFavorite: false });
 
     const listed = await listsGET(
       request("http://localhost/api/lists?page=1&perPage=5", { userId: user.id }),
@@ -104,6 +104,67 @@ describe("list routes with PostgreSQL", () => {
       collectionContext
     );
     expect((await pageTwo.json()).data.map((list: { title: string }) => list.title)).toEqual(["Zulu"]);
+  });
+
+  it("pins and unpins lists through PATCH, enforces the limit, and filters with isFavorite", async () => {
+    const user = await createUser();
+    const created = [];
+    for (let i = 1; i <= 6; i += 1) {
+      created.push(await createList(user.id, `List ${i}`));
+    }
+
+    for (const list of created.slice(0, 5)) {
+      const pinned = await listPATCH(
+        request(`http://localhost/api/lists/${list.id}`, {
+          method: "PATCH",
+          userId: user.id,
+          body: JSON.stringify({ isFavorite: true }),
+        }),
+        idContext(list.id)
+      );
+      expect(pinned.status).toBe(200);
+      expect(await pinned.json()).toMatchObject({ id: list.id, isFavorite: true });
+    }
+
+    const tooMany = await listPATCH(
+      request(`http://localhost/api/lists/${created[5].id}`, {
+        method: "PATCH",
+        userId: user.id,
+        body: JSON.stringify({ isFavorite: true }),
+      }),
+      idContext(created[5].id)
+    );
+    expect(tooMany.status).toBe(409);
+    expect(await tooMany.json()).toMatchObject({
+      origin: "lists",
+      message: "You can pin at most 5 projects",
+    });
+
+    const favorites = await listsGET(
+      request("http://localhost/api/lists?isFavorite=true&perPage=100", { userId: user.id }),
+      collectionContext
+    );
+    const favoritesBody = await favorites.json();
+    expect(favoritesBody.data).toHaveLength(5);
+    expect(favoritesBody.data.every((list: { isFavorite: boolean }) => list.isFavorite)).toBe(true);
+
+    const others = await listsGET(
+      request("http://localhost/api/lists?isFavorite=false&perPage=100", { userId: user.id }),
+      collectionContext
+    );
+    const othersBody = await others.json();
+    expect(othersBody.data).toEqual([
+      { id: created[5].id, id_user: user.id, title: "List 6", isFavorite: false },
+    ]);
+
+    const invalid = await listsGET(
+      request("http://localhost/api/lists?isFavorite=maybe", { userId: user.id }),
+      collectionContext
+    );
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toMatchObject({
+      message: "isFavorite must be true or false",
+    });
   });
 
   it("maps duplicate-title constraints to 409 through POST and PATCH", async () => {
