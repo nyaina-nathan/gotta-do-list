@@ -1,6 +1,6 @@
 # Gotta-do List
 
-A todo list app built with Next.js, Prisma, and PostgreSQL. Users can register, log in, and manage their own tasks and lists.
+A todo list app built with Next.js, Prisma, and PostgreSQL. Users can register, log in, and manage their own tasks and projects.
 
 ## Stack
 
@@ -39,23 +39,23 @@ Auth uses an httpOnly access-token cookie (JWT, 15-minute expiry) plus an httpOn
 | `POST` | `/auth/refresh` | — | Refresh the access token (`refresh_token` cookie) |
 | `POST` | `/auth/logout` | ✓ | Log out and revoke all refresh tokens |
 | `GET` | `/auth/me` | ✓ | Current user |
-| `GET` | `/tasks` | ✓ | List tasks (`?is_done=`, `?id_list=`, `?page=`, `?perPage=`) |
+| `GET` | `/tasks` | ✓ | List tasks (`?is_done=`, `?id_project=`, `?page=`, `?perPage=`) |
 | `POST` | `/tasks` | ✓ | Create task |
 | `GET` | `/tasks/{id}` | ✓ | Get task |
 | `PATCH` | `/tasks/{id}` | ✓ | Update task |
 | `DELETE` | `/tasks/{id}` | ✓ | Delete task |
-| `GET` | `/lists` | ✓ | List lists (`?isFavorite=`, `?page=`, `?perPage=`) |
-| `POST` | `/lists` | ✓ | Create list |
-| `GET` | `/lists/{id}` | ✓ | Get list |
-| `PATCH` | `/lists/{id}` | ✓ | Update list |
-| `DELETE` | `/lists/{id}` | ✓ | Delete list (unassigns tasks) |
+| `GET` | `/projects` | ✓ | List projects (`?isFavorite=`, `?page=`, `?perPage=`) |
+| `POST` | `/projects` | ✓ | Create project |
+| `GET` | `/projects/{id}` | ✓ | Get project |
+| `PATCH` | `/projects/{id}` | ✓ | Update project |
+| `DELETE` | `/projects/{id}` | ✓ | Delete project (unassigns tasks) |
 
 ## Project structure
 
 ```
 app/           # Next.js pages and API routes
 components/    # React components
-hooks/         # React hooks (useTasks, useLists, useTaskModal)
+hooks/         # React hooks (useTasks, useProjects, useTaskModal)
 lib/           # Client utilities (date helpers)
 libs/          # Server utilities (Prisma client, AppError, auth, route-handler)
 prisma/        # Schema and generated client

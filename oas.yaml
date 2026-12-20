@@ -11,8 +11,8 @@ servers:
 tags:
   - name: Auth
     description: Registration, login, logout, token refresh, and current user
-  - name: Lists
-    description: CRUD operations on lists (scoped to the authenticated user)
+  - name: Projects
+    description: CRUD operations on projects (scoped to the authenticated user)
   - name: Tasks
     description: CRUD operations on tasks (scoped to the authenticated user)
 
@@ -187,13 +187,13 @@ paths:
           description: Filter by completion status
           schema:
             type: boolean
-        - name: id_list
+        - name: id_project
           in: query
           required: false
           description: >-
-            Filter by list. Omit to return tasks across all lists. A list UUID
-            returns tasks in that list. The sentinel values "null" or "none"
-            return only tasks that have no list assigned.
+            Filter by project. Omit to return tasks across all projects. A project UUID
+            returns tasks in that project. The sentinel values "null" or "none"
+            return only tasks that have no project assigned.
           schema:
             type: string
       responses:
@@ -307,11 +307,11 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
-  /lists:
+  /projects:
     get:
-      tags: [Lists]
-      operationId: listLists
-      summary: List lists for the authenticated user
+      tags: [Projects]
+      operationId: listProjects
+      summary: List projects for the authenticated user
       security:
         - cookieAuth: []
       parameters:
@@ -335,16 +335,16 @@ paths:
         - name: isFavorite
           in: query
           required: false
-          description: Filter lists by favorite (pinned) status. Omit to return all lists.
+          description: Filter projects by favorite (pinned) status. Omit to return all projects.
           schema:
             type: boolean
       responses:
         "200":
-          description: Paginated list of lists
+          description: Paginated list of projects
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListListResponse"
+                $ref: "#/components/schemas/ProjectListResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -353,9 +353,9 @@ paths:
           $ref: "#/components/responses/InternalError"
 
     post:
-      tags: [Lists]
-      operationId: createList
-      summary: Create a list
+      tags: [Projects]
+      operationId: createProject
+      summary: Create a project
       security:
         - cookieAuth: []
       requestBody:
@@ -363,14 +363,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateListRequest"
+              $ref: "#/components/schemas/CreateProjectRequest"
       responses:
         "201":
-          description: List created
+          description: Project created
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/List"
+                $ref: "#/components/schemas/Project"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -380,22 +380,22 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
-  /lists/{id}:
+  /projects/{id}:
     parameters:
-      - $ref: "#/components/parameters/ListId"
+      - $ref: "#/components/parameters/ProjectId"
     get:
-      tags: [Lists]
-      operationId: getList
-      summary: Get a list by id
+      tags: [Projects]
+      operationId: getProject
+      summary: Get a project by id
       security:
         - cookieAuth: []
       responses:
         "200":
-          description: List found
+          description: Project found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/List"
+                $ref: "#/components/schemas/Project"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -406,9 +406,9 @@ paths:
           $ref: "#/components/responses/InternalError"
 
     patch:
-      tags: [Lists]
-      operationId: updateList
-      summary: Partially update a list
+      tags: [Projects]
+      operationId: updateProject
+      summary: Partially update a project
       security:
         - cookieAuth: []
       requestBody:
@@ -416,14 +416,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateListRequest"
+              $ref: "#/components/schemas/UpdateProjectRequest"
       responses:
         "200":
-          description: List updated
+          description: Project updated
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/List"
+                $ref: "#/components/schemas/Project"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -438,14 +438,14 @@ paths:
           $ref: "#/components/responses/InternalError"
 
     delete:
-      tags: [Lists]
-      operationId: deleteList
-      summary: Delete a list
+      tags: [Projects]
+      operationId: deleteProject
+      summary: Delete a project
       security:
         - cookieAuth: []
       responses:
         "204":
-          description: List deleted; tasks in the list are unassigned
+          description: Project deleted; tasks in the project are unassigned
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -481,11 +481,11 @@ components:
         type: string
         format: uuid
 
-    ListId:
+    ProjectId:
       name: id
       in: path
       required: true
-      description: List UUID
+      description: Project UUID
       schema:
         type: string
         format: uuid
@@ -560,17 +560,17 @@ components:
           format: date-time
         is_done:
           type: boolean
-        id_list:
+        id_project:
           type: string
           format: uuid
           nullable: true
-          description: UUID of the list this task belongs to, if any
-        list_title:
+          description: UUID of the project this task belongs to, if any
+        project_title:
           type: string
           nullable: true
-          description: Title of the list this task belongs to, if any
+          description: Title of the project this task belongs to, if any
 
-    List:
+    Project:
       type: object
       required: [id, id_user, title, isFavorite]
       properties:
@@ -584,9 +584,9 @@ components:
           type: string
         isFavorite:
           type: boolean
-          description: Whether the list is pinned by the user (max 5 per user)
+          description: Whether the project is pinned by the user (max 5 per user)
 
-    ListListMeta:
+    ProjectListMeta:
       type: object
       required: [page, perPage, total, totalPage]
       properties:
@@ -603,18 +603,18 @@ components:
           type: integer
           description: Total number of pages
 
-    ListListResponse:
+    ProjectListResponse:
       type: object
       required: [data, meta]
       properties:
         data:
           type: array
           items:
-            $ref: "#/components/schemas/List"
+            $ref: "#/components/schemas/Project"
         meta:
-          $ref: "#/components/schemas/ListListMeta"
+          $ref: "#/components/schemas/ProjectListMeta"
 
-    CreateListRequest:
+    CreateProjectRequest:
       type: object
       required: [title]
       additionalProperties: false
@@ -624,7 +624,7 @@ components:
           minLength: 1
           maxLength: 255
 
-    UpdateListRequest:
+    UpdateProjectRequest:
       type: object
       additionalProperties: false
       minProperties: 1
@@ -635,7 +635,7 @@ components:
           maxLength: 255
         isFavorite:
           type: boolean
-          description: Pin or unpin the list. Pinning a 6th list returns 409.
+          description: Pin or unpin the project. Pinning a 6th project returns 409.
 
     TaskListMeta:
       type: object
@@ -679,11 +679,11 @@ components:
         is_done:
           type: boolean
           default: false
-        id_list:
+        id_project:
           type: string
           format: uuid
           nullable: true
-          description: UUID of the list to assign this task to
+          description: UUID of the project to assign this task to
 
     UpdateTaskRequest:
       type: object
@@ -698,11 +698,11 @@ components:
           format: date-time
         is_done:
           type: boolean
-        id_list:
+        id_project:
           type: string
           format: uuid
           nullable: true
-          description: UUID of the list to assign this task to, or null to unassign
+          description: UUID of the project to assign this task to, or null to unassign
 
     Error:
       type: object
