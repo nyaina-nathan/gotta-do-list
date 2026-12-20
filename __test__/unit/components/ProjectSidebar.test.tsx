@@ -53,8 +53,6 @@ function setup(overrides: Partial<ComponentProps<typeof ProjectSidebar>> = {}) {
   const props: ComponentProps<typeof ProjectSidebar> = {
     projects,
     projectsLoading: false,
-    isOpen: true,
-    onClose: vi.fn(),
     onLogout: vi.fn(),
     user: null,
     userLoading: false,
@@ -118,25 +116,17 @@ describe("ProjectSidebar", () => {
     expect(screen.queryByRole("link", { name: "Errands" })).not.toBeInTheDocument();
   });
 
-  it("calls onLogout and closes navigation when links are clicked", () => {
+  it("calls onLogout when the logout button is clicked", () => {
     const props = setup();
 
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
     expect(props.onLogout).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("link", { name: "Projects" }));
-    expect(props.onClose).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("link", { name: "Work" }));
-    expect(props.onClose).toHaveBeenCalledTimes(2);
   });
 
   it("shows loading skeletons and an empty state", () => {
     const baseProps: ComponentProps<typeof ProjectSidebar> = {
       projects: [],
       projectsLoading: true,
-      isOpen: true,
-      onClose: vi.fn(),
       onLogout: vi.fn(),
       user: null,
       userLoading: false,
@@ -165,8 +155,6 @@ describe("ProjectSidebar", () => {
     const baseProps: ComponentProps<typeof ProjectSidebar> = {
       projects,
       projectsLoading: false,
-      isOpen: true,
-      onClose: vi.fn(),
       onLogout: vi.fn(),
       user: null,
       userLoading: true,
