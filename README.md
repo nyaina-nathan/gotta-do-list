@@ -1,6 +1,18 @@
 # Gotta-do List
 
-A todo list app built with Next.js, Prisma, and PostgreSQL. Users can register, log in, and manage their own tasks and projects.
+<img src="app/icon.png" alt="Gotta-do List icon" width="96" height="96" align="right" />
+
+A todo list app for organising tasks into projects. Users can register, log in, and manage their own tasks and projects.
+
+## Features
+
+- Email and password authentication with JWT session cookies
+- Tasks with title, deadline, completion toggle, and optional project assignment
+- Home view grouped by deadline, with All / Active / Done filters and pagination
+- Projects with create, rename, and delete (tasks are kept and moved to Home)
+- Pin up to 5 projects; pinned projects appear in the sidebar
+- Project detail pages showing only that project's tasks
+- Responsive layout with a desktop sidebar and a mobile bottom nav
 
 ## Stack
 
@@ -8,8 +20,11 @@ A todo list app built with Next.js, Prisma, and PostgreSQL. Users can register, 
 - **Prisma 7** + PostgreSQL
 - **Tailwind CSS 4**
 - **JWT** (HS256) session cookies via `jose`
+- **Vitest** + Testing Library + Testcontainers
 
 ## Getting started
+
+Prerequisites: Node.js 20.9 or later (CI uses Node 24) and a PostgreSQL database.
 
 ```bash
 cp .env.example .env
@@ -22,15 +37,17 @@ npx prisma db push
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) and register an account on the login page.
+
+## Authentication
+
+Auth uses an httpOnly `session` cookie containing an HS256 JWT (15-minute expiry) plus an httpOnly `refresh_token` cookie (3-day expiry). When the session token is missing or invalid, `proxy.ts` attempts to refresh it and redirects unauthenticated page requests to `/login`. The refresh token is rotated only when under 24 hours remain. Logging out revokes all of the user's refresh tokens.
 
 ## API
 
 OpenAPI spec: [`oas.yaml`](oas.yaml)
 
 Base URL: `http://localhost:3000/api`
-
-Auth uses an httpOnly access-token cookie (JWT, 15-minute expiry) plus an httpOnly `refresh_token` cookie (3-day expiry). When the access token is invalid, `proxy.ts` refreshes it and the refresh token is rotated only when under 24 hours remain. Logging out revokes all of the user's refresh tokens.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -61,6 +78,7 @@ libs/          # Server utilities (Prisma client, AppError, auth, route-handler)
 prisma/        # Schema and generated client
 service/       # Business logic
 types/         # Shared TypeScript types
+__test__/      # Unit and integration tests
 ```
 
 ## Scripts
@@ -79,3 +97,6 @@ types/         # Shared TypeScript types
 ## Testing
 
 Unit tests live in `__test__/unit` and run without external services. Integration tests live in `__test__/integration`; they start an ephemeral PostgreSQL container with Testcontainers and apply `prisma/schema.prisma`, so Docker must be running. The integration database URL is read from the started container rather than `.env`.
+
+> [!NOTE]
+> GitHub Actions runs lint, build, and tests on every pull request and on pushes to `main`.
