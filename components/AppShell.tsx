@@ -9,7 +9,7 @@ import { useListsContext } from '@/hooks/useListsContext';
 export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { lists, listsLoading, createList } = useListsContext();
+  const { lists, listsLoading } = useListsContext();
 
   async function handleLogout() {
     try {
@@ -30,7 +30,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
         listsLoading={listsLoading}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        onCreateList={createList}
         onLogout={handleLogout}
       />
 

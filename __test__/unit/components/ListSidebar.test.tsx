@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { AnchorHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const pathname = vi.hoisted(() => ({ current: "/" }));
@@ -47,7 +47,6 @@ function setup(overrides: Partial<ComponentProps<typeof ListSidebar>> = {}) {
     listsLoading: false,
     isOpen: true,
     onClose: vi.fn(),
-    onCreateList: vi.fn().mockResolvedValue(true),
     onLogout: vi.fn(),
     ...overrides,
   };
@@ -60,7 +59,7 @@ describe("ListSidebar", () => {
     pathname.current = "/";
   });
 
-  it("renders the logo, home link, projects, and logout without old list entries", () => {
+  it("renders logo, home, projects link, project shortcuts, and logout", () => {
     setup();
 
     expect(screen.getByText("gotta-do")).toBeInTheDocument();
@@ -69,14 +68,27 @@ describe("ListSidebar", () => {
     expect(home).toHaveAttribute("href", "/");
     expect(home).toHaveAttribute("aria-current", "page");
 
-    expect(screen.getByText("Projects")).toBeInTheDocument();
+    const projects = screen.getByRole("link", { name: "Projects" });
+    expect(projects).toHaveAttribute("href", "/projects");
+    expect(projects).not.toHaveAttribute("aria-current");
+
     expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/projects/list-1");
     expect(screen.getByRole("link", { name: "Errands" })).toHaveAttribute("href", "/projects/list-2");
 
-    expect(screen.getByPlaceholderText("+ New project")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("New project name")).not.toBeInTheDocument();
     expect(screen.queryByText("No list tasks")).not.toBeInTheDocument();
     expect(screen.queryByText("All lists")).not.toBeInTheDocument();
+  });
+
+  it("highlights the projects section link on /projects", () => {
+    pathname.current = "/projects";
+    setup();
+
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current");
   });
 
   it("highlights the matching project route", () => {
@@ -84,28 +96,22 @@ describe("ListSidebar", () => {
     setup();
 
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Projects" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "Errands" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("calls onLogout and closes navigation when a project link is clicked", () => {
+  it("calls onLogout and closes navigation when links are clicked", () => {
     const props = setup();
 
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
     expect(props.onLogout).toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("link", { name: "Work" }));
+    fireEvent.click(screen.getByRole("link", { name: "Projects" }));
     expect(props.onClose).toHaveBeenCalled();
-  });
 
-  it("creates a project from the sidebar form", async () => {
-    const props = setup();
-    const input = screen.getByPlaceholderText("+ New project");
-
-    fireEvent.change(input, { target: { value: "  Errands  " } });
-    fireEvent.submit(input.closest("form")!);
-
-    await waitFor(() => expect(props.onCreateList).toHaveBeenCalledWith("Errands"));
+    fireEvent.click(screen.getByRole("link", { name: "Work" }));
+    expect(props.onClose).toHaveBeenCalledTimes(2);
   });
 
   it("shows loading skeletons and an empty state", () => {
@@ -114,7 +120,6 @@ describe("ListSidebar", () => {
       listsLoading: true,
       isOpen: true,
       onClose: vi.fn(),
-      onCreateList: vi.fn().mockResolvedValue(true),
       onLogout: vi.fn(),
     };
     const { rerender } = render(<ListSidebar {...baseProps} />);

@@ -4,14 +4,12 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import type { ListDto } from '@/types/list.types';
 import ListSidebarItem from './ListSidebarItem';
-import CreateListForm from './CreateListForm';
 
 type Props = {
   lists: ListDto[];
   listsLoading: boolean;
   isOpen: boolean;
   onClose: () => void;
-  onCreateList: (title: string) => Promise<boolean>;
   onLogout: () => void;
 };
 
@@ -20,11 +18,11 @@ export default function ListSidebar({
   listsLoading,
   isOpen,
   onClose,
-  onCreateList,
   onLogout,
 }: Props) {
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const isProjects = pathname === '/projects';
 
   return (
     <>
@@ -94,11 +92,30 @@ export default function ListSidebar({
             <span className="truncate">Home</span>
           </Link>
 
-          <p className="mb-2 mt-6 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-            Projects
-          </p>
+          <Link
+            href="/projects"
+            onClick={onClose}
+            aria-current={isProjects ? 'page' : undefined}
+            className={`pressable mt-1 flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              isProjects
+                ? 'bg-white text-ink shadow-pill'
+                : 'text-ink-soft hover:bg-white/60 hover:text-ink'
+            }`}
+          >
+            <svg
+              className={`h-[18px] w-[18px] shrink-0 ${isProjects ? 'text-accent-strong' : 'text-muted'}`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.9}
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 7.5A2.5 2.5 0 016 5h3.2l1.8 2h7A2.5 2.5 0 0120.5 9.5v7A2.5 2.5 0 0118 19H6a2.5 2.5 0 01-2.5-2.5v-9z" />
+            </svg>
+            <span className="truncate">Projects</span>
+          </Link>
 
-          <div className="-mr-1 min-h-0 flex-1 overflow-y-auto pr-1">
+          <div className="-mr-1 mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
             <div className="space-y-1">
               {listsLoading ? (
                 <div className="space-y-2 px-1" aria-hidden="true">
@@ -118,8 +135,6 @@ export default function ListSidebar({
                 ))
               )}
             </div>
-
-            <CreateListForm onCreate={onCreateList} />
           </div>
         </nav>
 
