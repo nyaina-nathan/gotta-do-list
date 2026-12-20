@@ -70,7 +70,7 @@ describe("TaskDateGroups", () => {
     expect(screen.getByText("Overdue task")).toBeInTheDocument();
   });
 
-  it("passes task actions to task cards", () => {
+  it("passes task actions to task rows", () => {
     const props = setup();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Mark as complete" })[0]);

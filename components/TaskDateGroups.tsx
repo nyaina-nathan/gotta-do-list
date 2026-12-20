@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { TaskDto, TaskListMeta } from '@/types/task.types';
 import { groupTasksByDate } from '@/lib/group-tasks-by-date';
-import TaskItem from './TaskItem';
+import TaskRow from './TaskRow';
 import TaskEmptyState from './TaskEmptyState';
 import TaskPagination from './TaskPagination';
 
@@ -19,7 +19,7 @@ type Props = {
   onPageChange: (page: number) => void;
 };
 
-const GRID_CLASS = 'grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 wide:grid-cols-4!';
+const LIST_CLASS = 'flex flex-col gap-2.5';
 
 export default function TaskDateGroups({
   tasks,
@@ -36,12 +36,12 @@ export default function TaskDateGroups({
 
   if (loading) {
     return (
-      <div className={GRID_CLASS} aria-busy="true">
+      <div className={LIST_CLASS} aria-busy="true">
         <span className="sr-only">Loading tasks</span>
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="h-44 animate-pulse rounded-[22px] border border-white/70 bg-white/65 motion-reduce:animate-none"
+            className="h-[78px] w-full animate-pulse rounded-[22px] border border-white/70 bg-white/65 motion-reduce:animate-none"
             aria-hidden="true"
           />
         ))}
@@ -109,9 +109,9 @@ export default function TaskDateGroups({
               </h3>
 
               {!isCollapsed && (
-                <div id={panelId} className={`mt-2 ${GRID_CLASS}`}>
+                <div id={panelId} className={`mt-2 ${LIST_CLASS}`}>
                   {group.tasks.map((task) => (
-                    <TaskItem
+                    <TaskRow
                       key={task.id}
                       task={task}
                       onToggle={onToggle}

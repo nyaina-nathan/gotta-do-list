@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation';
 import TaskHeader from './TaskHeader';
 import ProjectSidebar from './ProjectSidebar';
 import { useProjectsContext } from '@/hooks/useProjectsContext';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { projects, projectsLoading } = useProjectsContext();
+  const { user, userLoading } = useCurrentUser();
 
   async function handleLogout() {
     try {
@@ -31,6 +33,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onLogout={handleLogout}
+        user={user}
+        userLoading={userLoading}
       />
 
       {children}

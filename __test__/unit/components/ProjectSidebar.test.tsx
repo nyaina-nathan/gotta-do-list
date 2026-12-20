@@ -35,11 +35,19 @@ vi.mock("next/link", () => ({
 
 import ProjectSidebar from "@/components/ProjectSidebar";
 import type { ProjectDto } from "@/types/project.types";
+import type { UserDto } from "@/types/auth.types";
 
 const projects: ProjectDto[] = [
   { id: "project-1", id_user: "user-1", title: "Work", isFavorite: true },
   { id: "project-2", id_user: "user-1", title: "Errands", isFavorite: false },
 ];
+
+const user: UserDto = {
+  id: "user-1",
+  username: "Ada Lovelace",
+  email: "ada@example.com",
+  profile_picture_url: null,
+};
 
 function setup(overrides: Partial<ComponentProps<typeof ProjectSidebar>> = {}) {
   const props: ComponentProps<typeof ProjectSidebar> = {
@@ -48,6 +56,8 @@ function setup(overrides: Partial<ComponentProps<typeof ProjectSidebar>> = {}) {
     isOpen: true,
     onClose: vi.fn(),
     onLogout: vi.fn(),
+    user: null,
+    userLoading: false,
     ...overrides,
   };
   render(<ProjectSidebar {...props} />);
@@ -128,11 +138,53 @@ describe("ProjectSidebar", () => {
       isOpen: true,
       onClose: vi.fn(),
       onLogout: vi.fn(),
+      user: null,
+      userLoading: false,
     };
     const { rerender } = render(<ProjectSidebar {...baseProps} />);
     expect(screen.queryByText("No pinned projects")).not.toBeInTheDocument();
 
     rerender(<ProjectSidebar {...baseProps} projectsLoading={false} />);
     expect(screen.getByText("No pinned projects")).toBeInTheDocument();
+  });
+
+  it("shows the current user above the logout button", () => {
+    setup({ user });
+
+    const username = screen.getByText("Ada Lovelace");
+    const email = screen.getByText("ada@example.com");
+    const logout = screen.getByRole("button", { name: "Log out" });
+
+    expect(username).toHaveAttribute("title", "Ada Lovelace");
+    expect(email).toHaveAttribute("title", "ada@example.com");
+    expect(username.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(email.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows an account skeleton while the user is loading", () => {
+    const baseProps: ComponentProps<typeof ProjectSidebar> = {
+      projects,
+      projectsLoading: false,
+      isOpen: true,
+      onClose: vi.fn(),
+      onLogout: vi.fn(),
+      user: null,
+      userLoading: true,
+    };
+    const { rerender } = render(<ProjectSidebar {...baseProps} />);
+
+    expect(screen.getByRole("status", { name: "Loading account" })).toBeInTheDocument();
+    expect(screen.queryByText("Ada Lovelace")).not.toBeInTheDocument();
+
+    rerender(<ProjectSidebar {...baseProps} user={user} userLoading={false} />);
+    expect(screen.queryByRole("status", { name: "Loading account" })).not.toBeInTheDocument();
+    expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+  });
+
+  it("hides the account block when no user is available", () => {
+    setup({ user: null, userLoading: false });
+
+    expect(screen.queryByRole("status", { name: "Loading account" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 });

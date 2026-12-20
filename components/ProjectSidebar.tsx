@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import type { ProjectDto } from '@/types/project.types';
+import type { UserDto } from '@/types/auth.types';
 import ProjectSidebarItem from './ProjectSidebarItem';
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
   isOpen: boolean;
   onClose: () => void;
   onLogout: () => void;
+  user: UserDto | null;
+  userLoading: boolean;
 };
 
 export default function ProjectSidebar({
@@ -19,11 +22,14 @@ export default function ProjectSidebar({
   isOpen,
   onClose,
   onLogout,
+  user,
+  userLoading,
 }: Props) {
   const pathname = usePathname();
   const isHome = pathname === '/';
   const isProjects = pathname === '/projects';
   const favoriteProjects = projects.filter((project) => project.isFavorite);
+  const userInitial = user?.username.trim().charAt(0).toUpperCase() || '?';
 
   return (
     <>
@@ -140,12 +146,46 @@ export default function ProjectSidebar({
         </nav>
 
         <div className="mt-4 border-t border-line-strong/70 pt-4">
+          {userLoading ? (
+            <div
+              role="status"
+              aria-label="Loading account"
+              className="mb-2 flex items-center gap-2.5 px-1 py-1"
+            >
+              <span className="sr-only">Loading account</span>
+              <span
+                className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-white/65 motion-reduce:animate-none"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1 space-y-1.5" aria-hidden="true">
+                <span className="block h-3 w-1/2 animate-pulse rounded-full bg-white/65 motion-reduce:animate-none" />
+                <span className="block h-2.5 w-4/5 animate-pulse rounded-full bg-white/50 motion-reduce:animate-none" />
+              </span>
+            </div>
+          ) : user ? (
+            <div className="mb-2 flex items-center gap-2.5 px-1 py-1">
+              <span
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-extrabold text-accent-strong shadow-pill"
+                aria-hidden="true"
+              >
+                {userInitial}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-ink" title={user.username}>
+                  {user.username}
+                </p>
+                <p className="truncate text-xs font-medium text-muted" title={user.email}>
+                  {user.email}
+                </p>
+              </div>
+            </div>
+          ) : null}
           <button
             type="button"
             onClick={onLogout}
-            className="pressable flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-sm font-semibold text-ink-soft hover:bg-white/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="pressable group flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-sm font-semibold text-ink-soft hover:bg-white/60 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <svg className="h-[18px] w-[18px] shrink-0 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9} aria-hidden="true">
+            <svg className="h-[18px] w-[18px] shrink-0 text-muted transition-colors group-hover:text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H3" />
             </svg>
             <span className="truncate">Log out</span>
