@@ -6,29 +6,38 @@ type Props = {
   onPageChange: (page: number) => void;
 };
 
+const PAGE_BUTTON =
+  'pressable flex h-9 items-center gap-1.5 rounded-full border border-line bg-white/85 px-3.5 text-xs font-semibold text-ink-soft shadow-card hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-40';
+
 export default function TaskPagination({ page, totalPage, onPageChange }: Props) {
   if (totalPage <= 1) return null;
 
   return (
-    <div className="flex items-center justify-center gap-4 mt-6">
+    <div className="mt-5 flex items-center justify-center gap-3 pt-1">
       <button
         type="button"
         onClick={() => onPageChange(Math.max(1, page - 1))}
         disabled={page <= 1}
-        className="px-4 py-2 border-2 border-primary rounded font-bold text-sm text-primary hover:bg-gray-50 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+        className={PAGE_BUTTON}
       >
-        ← PREV
+        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" />
+        </svg>
+        Prev
       </button>
-      <span className="text-sm text-text font-semibold">
+      <span className="min-w-[88px] text-center text-xs font-semibold text-muted">
         Page {page} of {totalPage}
       </span>
       <button
         type="button"
         onClick={() => onPageChange(Math.min(totalPage, page + 1))}
         disabled={page >= totalPage}
-        className="px-4 py-2 border-2 border-primary rounded font-bold text-sm text-primary hover:bg-gray-50 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+        className={PAGE_BUTTON}
       >
-        NEXT →
+        Next
+        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
+        </svg>
       </button>
     </div>
   );

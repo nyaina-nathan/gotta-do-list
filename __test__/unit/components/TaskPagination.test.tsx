@@ -14,24 +14,24 @@ describe("TaskPagination", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("disables PREV on the first page and requests the next page", () => {
+  it("disables Prev on the first page and requests the next page", () => {
     const onPageChange = vi.fn();
     render(<TaskPagination page={1} totalPage={3} onPageChange={onPageChange} />);
 
     expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /PREV/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Prev/ })).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: /NEXT/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
 
-  it("requests the previous page and disables NEXT on the last page", () => {
+  it("requests the previous page and disables Next on the last page", () => {
     const onPageChange = vi.fn();
     render(<TaskPagination page={3} totalPage={3} onPageChange={onPageChange} />);
 
-    expect(screen.getByRole("button", { name: /NEXT/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Next/ })).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: /PREV/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Prev/ }));
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
 });

@@ -44,7 +44,7 @@ describe("TaskList", () => {
     render(<TaskList {...p} />);
 
     expect(screen.getByText("No tasks yet")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "+ NEW TASK" }));
+    fireEvent.click(screen.getByRole("button", { name: "New task" }));
     expect(p.onCreateTask).toHaveBeenCalled();
   });
 

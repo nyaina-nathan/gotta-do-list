@@ -55,7 +55,7 @@ describe("TaskModal", () => {
   it("renders create and edit titles, list options, and field change callbacks", () => {
     const { rerender, props } = setup();
 
-    expect(screen.getByRole("heading", { name: "NEW TASK" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "New task" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "No list" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Work" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Home" })).toBeInTheDocument();
@@ -69,23 +69,23 @@ describe("TaskModal", () => {
     expect(props.onFieldChange).toHaveBeenNthCalledWith(3, "id_list", "list-2");
 
     rerender(<TaskModal {...props} mode="edit" editTaskId="task-1" />);
-    expect(screen.getByRole("heading", { name: "EDIT TASK" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "SAVE" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Edit task" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 
   it("shows the loading label and error alert from props", () => {
     setup({ formLoading: true, formError: "Something broke" });
 
     expect(screen.getByRole("alert")).toHaveTextContent("Something broke");
-    expect(screen.getByRole("button", { name: "SAVING..." })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "CANCEL" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
   });
 
   it("closes on backdrop click but not on dialog click", () => {
     const { props, container } = setup();
     const backdrop = container.firstElementChild as HTMLElement;
 
-    fireEvent.click(screen.getByRole("heading", { name: "NEW TASK" }));
+    fireEvent.click(screen.getByRole("heading", { name: "New task" }));
     expect(props.onClose).not.toHaveBeenCalled();
 
     fireEvent.click(backdrop);
@@ -99,7 +99,7 @@ describe("TaskModal", () => {
   ])("validates form data before sending a request", (formData, message) => {
     const { props } = setup({ formData: { ...baseFormData, ...formData } });
 
-    fireEvent.click(screen.getByRole("button", { name: "CREATE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     expect(props.onError).toHaveBeenLastCalledWith(message);
     expect(props.onLoadingChange).not.toHaveBeenCalled();
@@ -115,7 +115,7 @@ describe("TaskModal", () => {
     fetchMock.mockResolvedValue(response({ id: "task-1" }));
     const { props } = setup({ formData });
 
-    fireEvent.click(screen.getByRole("button", { name: "CREATE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(props.onSuccess).toHaveBeenCalled());
     expect(fetchMock).toHaveBeenCalledWith("/api/tasks", {
@@ -136,7 +136,7 @@ describe("TaskModal", () => {
     fetchMock.mockResolvedValue(response({ id: "task-1" }));
     const { props } = setup({ mode: "edit", editTaskId: "task-1" });
 
-    fireEvent.click(screen.getByRole("button", { name: "SAVE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(props.onSuccess).toHaveBeenCalled());
     expect(fetchMock).toHaveBeenCalledWith("/api/tasks/task-1", {
@@ -154,7 +154,7 @@ describe("TaskModal", () => {
     fetchMock.mockResolvedValue(response({}));
     setup({ mode: "edit", editTaskId: null });
 
-    fireEvent.click(screen.getByRole("button", { name: "SAVE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
       "/api/tasks",
@@ -168,7 +168,7 @@ describe("TaskModal", () => {
     );
     const { props } = setup();
 
-    fireEvent.click(screen.getByRole("button", { name: "CREATE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(props.onError).toHaveBeenLastCalledWith("title is required"));
     expect(vi.mocked(props.onLoadingChange).mock.calls).toEqual([[true], [false]]);
@@ -184,7 +184,7 @@ describe("TaskModal", () => {
     } as unknown as Response);
     const { props } = setup();
 
-    fireEvent.click(screen.getByRole("button", { name: "CREATE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(props.onError).toHaveBeenLastCalledWith("Something went wrong"));
   });
@@ -193,7 +193,7 @@ describe("TaskModal", () => {
     fetchMock.mockRejectedValue(new Error("offline"));
     const { props } = setup();
 
-    fireEvent.click(screen.getByRole("button", { name: "CREATE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
     await waitFor(() => expect(props.onError).toHaveBeenLastCalledWith("offline"));
     expect(vi.mocked(props.onLoadingChange).mock.calls).toEqual([[true], [false]]);

@@ -79,13 +79,33 @@ export default function TaskModal(props: Props) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/35 p-3 backdrop-blur-[2px] sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-white border-2 border-primary rounded-lg p-6 w-full max-w-md shadow-xl">
-        <h2 className="font-display text-2xl text-primary mb-4">
-          {mode === 'create' ? 'NEW TASK' : 'EDIT TASK'}
-        </h2>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-modal-title"
+        className="modal-panel w-full max-w-md rounded-[28px] border border-white/80 bg-panel p-5 shadow-dialog sm:p-6"
+      >
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <h2
+            id="task-modal-title"
+            className="text-xl font-bold tracking-[-0.035em] text-ink sm:text-2xl"
+          >
+            {mode === 'create' ? 'New task' : 'Edit task'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="pressable -mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
 
         <TaskForm
           mode={mode}

@@ -33,6 +33,13 @@ export default function Home() {
   const modal = useTaskModal();
 
   const displayError = taskError || error;
+  const selectedList = lists.find((list) => list.id === selectedListId);
+  const viewLabel =
+    selectedListId === null
+      ? 'All lists'
+      : selectedListId === 'none'
+        ? 'No list tasks'
+        : selectedList?.title ?? 'Selected list';
 
   function selectList(id: string | null) {
     setSelectedListId(id);
@@ -90,41 +97,40 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-surface flex flex-col">
+    <div className="min-h-dvh bg-canvas text-ink md:grid md:h-dvh md:grid-cols-[248px_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden">
       <TaskHeader
         onLogout={handleLogout}
         onMenuToggle={() => setSidebarOpen(true)}
       />
 
-      <div className="flex flex-1 min-h-0">
-        <ListSidebar
-          lists={lists}
-          listsLoading={listsLoading}
-          selectedListId={selectedListId}
-          error={displayError}
-          isOpen={sidebarOpen}
-          onSelectList={selectList}
-          onClose={() => setSidebarOpen(false)}
-          onCreateList={handleListCreate}
-          onRenameList={handleListRename}
-          onDeleteList={handleListDelete}
-        />
+      <ListSidebar
+        lists={lists}
+        listsLoading={listsLoading}
+        selectedListId={selectedListId}
+        error={displayError}
+        isOpen={sidebarOpen}
+        onSelectList={selectList}
+        onClose={() => setSidebarOpen(false)}
+        onCreateList={handleListCreate}
+        onRenameList={handleListRename}
+        onDeleteList={handleListDelete}
+      />
 
-        <TaskBoard
-          tasks={tasks}
-          meta={meta}
-          loading={loading}
-          error={displayError}
-          filter={filter}
-          page={page}
-          onFilterChange={handleFilterChange}
-          onToggle={toggleTask}
-          onEdit={modal.openEdit}
-          onDelete={handleTaskDelete}
-          onCreateTask={() => modal.openCreate(selectedListId)}
-          onPageChange={setPage}
-        />
-      </div>
+      <TaskBoard
+        tasks={tasks}
+        meta={meta}
+        loading={loading}
+        error={displayError}
+        filter={filter}
+        page={page}
+        viewLabel={viewLabel}
+        onFilterChange={handleFilterChange}
+        onToggle={toggleTask}
+        onEdit={modal.openEdit}
+        onDelete={handleTaskDelete}
+        onCreateTask={() => modal.openCreate(selectedListId)}
+        onPageChange={setPage}
+      />
 
       {modal.modalMode && (
         <TaskModal

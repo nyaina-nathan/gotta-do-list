@@ -39,19 +39,19 @@ describe("AuthPage", () => {
 
     expect(screen.queryByLabelText("Username")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Please enter a valid email address");
 
     fillLogin("not-an-email");
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Please enter a valid email address");
 
     fillLogin("alice@example.com", "");
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Password is required");
 
     fillLogin("alice@example.com", "short");
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Password must be at least 8 characters");
 
     expect(fetchMock).not.toHaveBeenCalled();
@@ -61,10 +61,10 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     fillLogin("alice@example.com");
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "bad" } });
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(screen.getByRole("alert")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "REGISTER" }));
+    fireEvent.click(screen.getByRole("button", { name: "Register" }));
 
     expect(screen.getByLabelText("Username")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveValue("");
@@ -74,15 +74,15 @@ describe("AuthPage", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "alice@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password123" } });
     fireEvent.change(screen.getByLabelText("Username"), { target: { value: "   " } });
-    fireEvent.click(screen.getByRole("button", { name: "CREATE ACCOUNT" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent("Username is required");
     expect(fetchMock).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "alice@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(screen.getByRole("button", { name: "LOGIN" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Username")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveValue("");
   });
@@ -95,9 +95,9 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     fillLogin();
 
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(screen.getByRole("button", { name: "SIGNING IN..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Signing in..." })).toBeDisabled();
     expect(screen.getByLabelText("Email")).toBeDisabled();
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/login", {
       method: "POST",
@@ -109,17 +109,17 @@ describe("AuthPage", () => {
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/"));
     expect(router.refresh).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "SIGN IN" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sign in" })).not.toBeDisabled();
   });
 
   it("submits registration with username and navigates home", async () => {
     fetchMock.mockResolvedValue(response({ id: "user-1" }, { status: 201 }));
     render(<AuthPage />);
-    fireEvent.click(screen.getByRole("button", { name: "REGISTER" }));
+    fireEvent.click(screen.getByRole("button", { name: "Register" }));
     fireEvent.change(screen.getByLabelText("Username"), { target: { value: "Alice" } });
     fillLogin();
 
-    fireEvent.click(screen.getByRole("button", { name: "CREATE ACCOUNT" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/"));
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/register", {
@@ -140,10 +140,10 @@ describe("AuthPage", () => {
     render(<AuthPage />);
     fillLogin();
 
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Invalid email or password"));
-    expect(screen.getByRole("button", { name: "SIGN IN" })).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sign in" })).not.toBeDisabled();
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -158,11 +158,11 @@ describe("AuthPage", () => {
     render(<AuthPage />);
 
     fillLogin();
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong"));
 
     fillLogin();
-    fireEvent.click(screen.getByRole("button", { name: "SIGN IN" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("offline"));
     expect(router.push).not.toHaveBeenCalled();
   });

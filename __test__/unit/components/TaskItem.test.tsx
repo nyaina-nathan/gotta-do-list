@@ -31,7 +31,7 @@ describe("TaskItem", () => {
     expect(screen.getByText("Write tests")).toBeInTheDocument();
     expect(screen.getByText("Work")).toBeInTheDocument();
     expect(screen.getByText("Jan 2, 03:04 PM")).toBeInTheDocument();
-    expect(screen.queryByText(/🔴/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Overdue")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Mark as complete" }));
     fireEvent.click(screen.getByRole("button", { name: "Edit task" }));
@@ -52,7 +52,7 @@ describe("TaskItem", () => {
       />
     );
 
-    expect(screen.getByText(/🔴/)).toBeInTheDocument();
+    expect(screen.getByText("Overdue")).toBeInTheDocument();
   });
 
   it("uses incomplete-task labelling and no overdue marker for completed tasks", () => {
@@ -66,7 +66,7 @@ describe("TaskItem", () => {
     );
 
     expect(screen.getByRole("button", { name: "Mark as incomplete" })).toBeInTheDocument();
-    expect(screen.queryByText(/🔴/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Overdue")).not.toBeInTheDocument();
     expect(screen.queryByText("Work")).not.toBeInTheDocument();
   });
 });

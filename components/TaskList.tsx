@@ -18,6 +18,8 @@ type Props = {
   onPageChange: (page: number) => void;
 };
 
+const GRID_CLASS = 'grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 wide:grid-cols-4!';
+
 export default function TaskList({
   tasks,
   meta,
@@ -31,9 +33,14 @@ export default function TaskList({
 }: Props) {
   if (loading) {
     return (
-      <div className="space-y-3">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-16 bg-white border-2 border-primary/20 rounded animate-pulse" />
+      <div className={GRID_CLASS} aria-busy="true">
+        <span className="sr-only">Loading tasks</span>
+        {[1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            className="h-44 animate-pulse rounded-[22px] border border-white/70 bg-white/65 motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         ))}
       </div>
     );
@@ -45,7 +52,7 @@ export default function TaskList({
 
   return (
     <>
-      <div className="space-y-2">
+      <div className={GRID_CLASS}>
         {tasks.map((task) => (
           <TaskItem
             key={task.id}

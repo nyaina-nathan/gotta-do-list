@@ -8,12 +8,12 @@ describe("FilterTabs", () => {
     const onChange = vi.fn();
     render(<FilterTabs filter="all" onChange={onChange} />);
 
-    expect(screen.getByRole("button", { name: "ALL" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "ACTIVE" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "DONE" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Active" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "ACTIVE" }));
-    fireEvent.click(screen.getByRole("button", { name: "DONE" }));
+    fireEvent.click(screen.getByRole("button", { name: "Active" }));
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
 
     expect(onChange.mock.calls).toEqual([["active"], ["done"]]);
   });
