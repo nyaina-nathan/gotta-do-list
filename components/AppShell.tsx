@@ -3,13 +3,13 @@
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import TaskHeader from './TaskHeader';
-import ListSidebar from './ListSidebar';
-import { useListsContext } from '@/hooks/useListsContext';
+import ProjectSidebar from './ProjectSidebar';
+import { useProjectsContext } from '@/hooks/useProjectsContext';
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { lists, listsLoading } = useListsContext();
+  const { projects, projectsLoading } = useProjectsContext();
 
   async function handleLogout() {
     try {
@@ -25,9 +25,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-canvas text-ink md:grid md:h-dvh md:grid-cols-[248px_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden">
       <TaskHeader onMenuToggle={() => setSidebarOpen(true)} />
 
-      <ListSidebar
-        lists={lists}
-        listsLoading={listsLoading}
+      <ProjectSidebar
+        projects={projects}
+        projectsLoading={projectsLoading}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onLogout={handleLogout}

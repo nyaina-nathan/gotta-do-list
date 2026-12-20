@@ -1,22 +1,22 @@
 import { prisma } from "@/libs/prisma";
 import { AppError } from "@/libs/AppError";
-import type { ListDto, CreateListInput, UpdateListInput, ListListResult } from "@/types/list.types";
+import type { ProjectDto, CreateProjectInput, UpdateProjectInput, ProjectListResult } from "@/types/project.types";
 
-const MAX_FAVORITE_LISTS = 5;
+const MAX_FAVORITE_PROJECTS = 5;
 
-type ListRow = {
+type ProjectRow = {
   id: string;
   id_user: string;
   title: string;
   is_favorite: boolean;
 };
 
-function toDto(list: ListRow): ListDto {
+function toDto(project: ProjectRow): ProjectDto {
   return {
-    id: list.id,
-    id_user: list.id_user,
-    title: list.title,
-    isFavorite: list.is_favorite,
+    id: project.id,
+    id_user: project.id_user,
+    title: project.title,
+    isFavorite: project.is_favorite,
   };
 }
 
@@ -24,10 +24,10 @@ function badRequest(message: string): never {
   throw new AppError("Bad Request", 400, "validation", message);
 }
 
-export async function listLists(
+export async function listProjects(
   userId: string,
   params: { page?: number; perPage?: number; isFavorite?: boolean }
-): Promise<ListListResult> {
+): Promise<ProjectListResult> {
   const page = params.page ?? 1;
   const perPage = params.perPage ?? 20;
 
@@ -40,8 +40,8 @@ export async function listLists(
   };
 
   const [total, rows] = await Promise.all([
-    prisma.lists.count({ where }),
-    prisma.lists.findMany({
+    prisma.projects.count({ where }),
+    prisma.projects.findMany({
       where,
       orderBy: { title: "asc" },
       skip: (page - 1) * perPage,
@@ -57,8 +57,8 @@ export async function listLists(
   };
 }
 
-export async function createList(userId: string, raw: unknown): Promise<ListDto> {
-  const input = raw as Partial<CreateListInput>;
+export async function createProject(userId: string, raw: unknown): Promise<ProjectDto> {
+  const input = raw as Partial<CreateProjectInput>;
   const title = typeof input.title === "string" ? input.title.trim() : undefined;
 
   if (!title) badRequest("title is required");
@@ -69,7 +69,7 @@ export async function createList(userId: string, raw: unknown): Promise<ListDto>
   }
 
   try {
-    const created = await prisma.lists.create({
+    const created = await prisma.projects.create({
       data: {
         id_user: userId,
         title,
@@ -83,32 +83,32 @@ export async function createList(userId: string, raw: unknown): Promise<ListDto>
       "code" in error &&
       (error as { code?: string }).code === "P2002"
     ) {
-      throw new AppError("Conflict", 409, "lists", "A list with this title already exists");
+      throw new AppError("Conflict", 409, "projects", "A project with this title already exists");
     }
     throw error;
   }
 }
 
-async function findListOwnership(listId: string, userId: string): Promise<ListRow> {
-  const list = await prisma.lists.findUnique({ where: { id: listId } });
-  if (!list) {
-    throw new AppError("Not Found", 404, "lists", "List not found");
+async function findProjectOwnership(projectId: string, userId: string): Promise<ProjectRow> {
+  const project = await prisma.projects.findUnique({ where: { id: projectId } });
+  if (!project) {
+    throw new AppError("Not Found", 404, "projects", "Project not found");
   }
-  if (list.id_user !== userId) {
-    throw new AppError("Forbidden", 403, "lists", "You do not own this list");
+  if (project.id_user !== userId) {
+    throw new AppError("Forbidden", 403, "projects", "You do not own this project");
   }
-  return list;
+  return project;
 }
 
-export async function getList(userId: string, listId: string): Promise<ListDto> {
-  const list = await findListOwnership(listId, userId);
-  return toDto(list);
+export async function getProject(userId: string, projectId: string): Promise<ProjectDto> {
+  const project = await findProjectOwnership(projectId, userId);
+  return toDto(project);
 }
 
-export async function updateList(userId: string, listId: string, raw: unknown): Promise<ListDto> {
-  const existing = await findListOwnership(listId, userId);
+export async function updateProject(userId: string, projectId: string, raw: unknown): Promise<ProjectDto> {
+  const existing = await findProjectOwnership(projectId, userId);
 
-  const input = raw as Partial<UpdateListInput>;
+  const input = raw as Partial<UpdateProjectInput>;
   const allowed = new Set(["title", "isFavorite"]);
   for (const key of Object.keys(input)) {
     if (!allowed.has(key)) badRequest(`unknown field: ${key}`);
@@ -134,16 +134,16 @@ export async function updateList(userId: string, listId: string, raw: unknown): 
   try {
     const updated = await prisma.$transaction(async (tx) => {
       if (shouldCheckFavoriteLimit) {
-        const favoriteCount = await tx.lists.count({
+        const favoriteCount = await tx.projects.count({
           where: { id_user: userId, is_favorite: true },
         });
-        if (favoriteCount >= MAX_FAVORITE_LISTS) {
-          throw new AppError("Conflict", 409, "lists", "You can pin at most 5 projects");
+        if (favoriteCount >= MAX_FAVORITE_PROJECTS) {
+          throw new AppError("Conflict", 409, "projects", "You can pin at most 5 projects");
         }
       }
 
-      return tx.lists.update({
-        where: { id: listId },
+      return tx.projects.update({
+        where: { id: projectId },
         data,
       });
     });
@@ -155,17 +155,17 @@ export async function updateList(userId: string, listId: string, raw: unknown): 
       "code" in error &&
       (error as { code?: string }).code === "P2002"
     ) {
-      throw new AppError("Conflict", 409, "lists", "A list with this title already exists");
+      throw new AppError("Conflict", 409, "projects", "A project with this title already exists");
     }
     throw error;
   }
 }
 
-export async function deleteList(userId: string, listId: string): Promise<void> {
-  await findListOwnership(listId, userId);
+export async function deleteProject(userId: string, projectId: string): Promise<void> {
+  await findProjectOwnership(projectId, userId);
   await prisma.tasks.updateMany({
-    where: { id_list: listId },
-    data: { id_list: null },
+    where: { id_project: projectId },
+    data: { id_project: null },
   });
-  await prisma.lists.delete({ where: { id: listId } });
+  await prisma.projects.delete({ where: { id: projectId } });
 }

@@ -8,7 +8,7 @@ import {
   revokeAllRefreshTokens,
 } from "@/service/auth.service";
 import { REFRESH_TOKEN_TTL_SECONDS, hashRefreshToken } from "@/libs/auth";
-import { createList, createTask, createUser, prisma, uniqueEmail } from "./support/db";
+import { createProject, createTask, createUser, prisma, uniqueEmail } from "./support/db";
 
 afterAll(async () => {
   await prisma.$disconnect();
@@ -221,15 +221,15 @@ describe("auth.service with PostgreSQL", () => {
     });
   });
 
-  it("cascades lists, tasks, and refresh tokens when a user is deleted", async () => {
+  it("cascades projects, tasks, and refresh tokens when a user is deleted", async () => {
     const user = await createUser();
-    const list = await createList(user.id);
-    await createTask(user.id, { id_list: list.id });
+    const project = await createProject(user.id);
+    await createTask(user.id, { id_project: project.id });
     await issueRefreshToken(user.id);
 
     await prisma.users.delete({ where: { id: user.id } });
 
-    expect(await prisma.lists.count({ where: { id_user: user.id } })).toBe(0);
+    expect(await prisma.projects.count({ where: { id_user: user.id } })).toBe(0);
     expect(await prisma.tasks.count({ where: { id_user: user.id } })).toBe(0);
     expect(await prisma.refresh_tokens.count({ where: { id_user: user.id } })).toBe(0);
   });

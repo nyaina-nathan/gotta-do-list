@@ -10,6 +10,6 @@
  */
 export type * from './models/tasks'
 export type * from './models/users'
-export type * from './models/lists'
+export type * from './models/projects'
 export type * from './models/refresh_tokens'
 export type * from './commonInputTypes'

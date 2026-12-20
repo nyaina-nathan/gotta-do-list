@@ -114,7 +114,7 @@ export default function AuthPage() {
             <p className="mt-1.5 text-sm font-medium text-muted">
               {mode === 'login'
                 ? 'Sign in to pick up where you left off.'
-                : 'A few details and your lists are ready.'}
+                : 'A few details and your projects are ready.'}
             </p>
           </div>
 

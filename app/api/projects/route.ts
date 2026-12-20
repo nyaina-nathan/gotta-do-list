@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/libs/route-handler";
 import { AppError } from "@/libs/AppError";
-import { listLists, createList } from "@/service/list.service";
+import { listProjects, createProject } from "@/service/project.service";
 
 export const GET = withErrorHandler(async (req) => {
   const userId = req.headers.get("x-user-id");
@@ -26,7 +26,7 @@ export const GET = withErrorHandler(async (req) => {
     isFavorite = isFavoriteRaw === "true";
   }
 
-  const result = await listLists(userId, { page, perPage, isFavorite });
+  const result = await listProjects(userId, { page, perPage, isFavorite });
   return NextResponse.json(result, { status: 200 });
 });
 
@@ -38,6 +38,6 @@ export const POST = withErrorHandler(async (req) => {
   try { body = await req.json(); }
   catch { throw new AppError("Bad Request", 400, "validation", "Invalid JSON body"); }
 
-  const list = await createList(userId, body);
-  return NextResponse.json(list, { status: 201 });
+  const project = await createProject(userId, body);
+  return NextResponse.json(project, { status: 201 });
 });

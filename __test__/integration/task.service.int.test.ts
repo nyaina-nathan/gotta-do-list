@@ -6,22 +6,22 @@ import {
   listTasks,
   updateTask,
 } from "@/service/task.service";
-import { createList, createTask as seedTask, createUser, prisma } from "./support/db";
+import { createProject, createTask as seedTask, createUser, prisma } from "./support/db";
 
 afterAll(async () => {
   await prisma.$disconnect();
 });
 
 describe("task.service with PostgreSQL", () => {
-  it("creates a task with a list and returns the joined list title", async () => {
+  it("creates a task with a project and returns the joined project title", async () => {
     const user = await createUser();
-    const list = await createList(user.id, "Work");
+    const project = await createProject(user.id, "Work");
 
     const created = await createTask(user.id, {
       title: "  Write tests  ",
       deadline: "2026-02-03T10:30:00.000Z",
       is_done: true,
-      id_list: list.id,
+      id_project: project.id,
     });
 
     expect(created).toEqual({
@@ -30,8 +30,8 @@ describe("task.service with PostgreSQL", () => {
       title: "Write tests",
       deadline: "2026-02-03T10:30:00.000Z",
       is_done: true,
-      id_list: list.id,
-      list_title: "Work",
+      id_project: project.id,
+      project_title: "Work",
     });
     await expect(getTask(user.id, created.id)).resolves.toEqual(created);
   });
@@ -40,28 +40,28 @@ describe("task.service with PostgreSQL", () => {
     const user = await createUser();
 
     const created = await createTask(user.id, {
-      title: "No list",
+      title: "No project",
       deadline: "2026-02-03T10:30:00.000Z",
     });
 
-    expect(created).toMatchObject({ is_done: false, id_list: null, list_title: null });
+    expect(created).toMatchObject({ is_done: false, id_project: null, project_title: null });
   });
 
-  it("rejects a list owned by another user without inserting the task", async () => {
+  it("rejects a project owned by another user without inserting the task", async () => {
     const user = await createUser();
     const other = await createUser();
-    const otherList = await createList(other.id, "Private");
+    const otherProject = await createProject(other.id, "Private");
 
     await expect(
       createTask(user.id, {
         title: "Task",
         deadline: "2026-02-03T10:30:00.000Z",
-        id_list: otherList.id,
+        id_project: otherProject.id,
       })
     ).rejects.toMatchObject({
       status: 400,
       origin: "validation",
-      message: "id_list must reference a list you own",
+      message: "id_project must reference a project you own",
     });
 
     expect(await prisma.tasks.count({ where: { id_user: user.id } })).toBe(0);
@@ -70,31 +70,31 @@ describe("task.service with PostgreSQL", () => {
   it("lists tasks ordered by deadline with combined filters and pagination", async () => {
     const user = await createUser();
     const other = await createUser();
-    const list = await createList(user.id, "Work");
-    const otherList = await createList(other.id, "Other");
+    const project = await createProject(user.id, "Work");
+    const otherProject = await createProject(other.id, "Other");
 
     const first = await seedTask(user.id, {
       title: "First",
       deadline: new Date("2026-01-01T00:00:00.000Z"),
       is_done: true,
-      id_list: list.id,
+      id_project: project.id,
     });
     const second = await seedTask(user.id, {
       title: "Second",
       deadline: new Date("2026-01-02T00:00:00.000Z"),
       is_done: false,
-      id_list: list.id,
+      id_project: project.id,
     });
     const third = await seedTask(user.id, {
       title: "Third",
       deadline: new Date("2026-01-03T00:00:00.000Z"),
       is_done: false,
-      id_list: null,
+      id_project: null,
     });
     await seedTask(other.id, {
       title: "Other",
       deadline: new Date("2025-01-01T00:00:00.000Z"),
-      id_list: otherList.id,
+      id_project: otherProject.id,
     });
 
     const page = await listTasks(user.id, { page: 1, perPage: 2 });
@@ -103,8 +103,8 @@ describe("task.service with PostgreSQL", () => {
       title: "First",
       deadline: "2026-01-01T00:00:00.000Z",
       is_done: true,
-      id_list: list.id,
-      list_title: "Work",
+      id_project: project.id,
+      project_title: "Work",
     });
     expect(page.meta).toEqual({ page: 1, perPage: 2, total: 3, totalPage: 2 });
 
@@ -118,11 +118,11 @@ describe("task.service with PostgreSQL", () => {
     const active = await listTasks(user.id, { is_done: false });
     expect(active.data.map((task) => task.id)).toEqual([second.id, third.id]);
 
-    const inList = await listTasks(user.id, { id_list: list.id });
-    expect(inList.data.map((task) => task.id)).toEqual([first.id, second.id]);
+    const inProject = await listTasks(user.id, { id_project: project.id });
+    expect(inProject.data.map((task) => task.id)).toEqual([first.id, second.id]);
 
-    const withoutList = await listTasks(user.id, { id_list: null });
-    expect(withoutList.data.map((task) => task.id)).toEqual([third.id]);
+    const withoutProject = await listTasks(user.id, { id_project: null });
+    expect(withoutProject.data.map((task) => task.id)).toEqual([third.id]);
   });
 
   it("returns totalPage 0 for an empty task list and maps null is_done to false", async () => {
@@ -146,16 +146,16 @@ describe("task.service with PostgreSQL", () => {
     expect(result.data[0]).toMatchObject({ id: nullable.id, is_done: false });
   });
 
-  it("updates title, deadline, status, and list assignment", async () => {
+  it("updates title, deadline, status, and project assignment", async () => {
     const user = await createUser();
-    const list = await createList(user.id, "Work");
-    const task = await seedTask(user.id, { title: "Old", id_list: null });
+    const project = await createProject(user.id, "Work");
+    const task = await seedTask(user.id, { title: "Old", id_project: null });
 
     const updated = await updateTask(user.id, task.id, {
       title: "  New  ",
       deadline: "2026-03-04T12:00:00.000Z",
       is_done: true,
-      id_list: list.id,
+      id_project: project.id,
     });
 
     expect(updated).toEqual({
@@ -164,32 +164,32 @@ describe("task.service with PostgreSQL", () => {
       title: "New",
       deadline: "2026-03-04T12:00:00.000Z",
       is_done: true,
-      id_list: list.id,
-      list_title: "Work",
+      id_project: project.id,
+      project_title: "Work",
     });
 
-    const unassigned = await updateTask(user.id, task.id, { id_list: null });
-    expect(unassigned).toMatchObject({ id_list: null, list_title: null, is_done: true });
+    const unassigned = await updateTask(user.id, task.id, { id_project: null });
+    expect(unassigned).toMatchObject({ id_project: null, project_title: null, is_done: true });
 
     const persisted = await prisma.tasks.findUniqueOrThrow({ where: { id: task.id } });
-    expect(persisted).toMatchObject({ title: "New", is_done: true, id_list: null });
+    expect(persisted).toMatchObject({ title: "New", is_done: true, id_project: null });
   });
 
-  it("rejects assigning a task to another user's list and leaves the task unchanged", async () => {
+  it("rejects assigning a task to another user's project and leaves the task unchanged", async () => {
     const user = await createUser();
     const other = await createUser();
-    const otherList = await createList(other.id, "Private");
+    const otherProject = await createProject(other.id, "Private");
     const task = await seedTask(user.id, { title: "Mine" });
 
-    await expect(updateTask(user.id, task.id, { id_list: otherList.id })).rejects.toMatchObject({
+    await expect(updateTask(user.id, task.id, { id_project: otherProject.id })).rejects.toMatchObject({
       status: 400,
       origin: "validation",
-      message: "id_list must reference a list you own",
+      message: "id_project must reference a project you own",
     });
 
     expect(await prisma.tasks.findUnique({ where: { id: task.id } })).toMatchObject({
       title: "Mine",
-      id_list: null,
+      id_project: null,
     });
   });
 

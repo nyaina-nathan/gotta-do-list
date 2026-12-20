@@ -4,17 +4,17 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TaskModal from "@/components/TaskModal";
 import type { FormData } from "@/hooks/useTaskModal";
-import type { ListDto } from "@/types/list.types";
+import type { ProjectDto } from "@/types/project.types";
 
-const lists: ListDto[] = [
-  { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false },
-  { id: "list-2", id_user: "user-1", title: "Home", isFavorite: false },
+const projects: ProjectDto[] = [
+  { id: "project-1", id_user: "user-1", title: "Work", isFavorite: false },
+  { id: "project-2", id_user: "user-1", title: "Home", isFavorite: false },
 ];
 
 const baseFormData: FormData = {
   title: "Write tests",
   deadline: "2026-01-02T15:04",
-  id_list: "list-1",
+  id_project: "project-1",
 };
 
 function setup(overrides: Partial<ComponentProps<typeof TaskModal>> = {}) {
@@ -24,7 +24,7 @@ function setup(overrides: Partial<ComponentProps<typeof TaskModal>> = {}) {
     formData: baseFormData,
     formError: "",
     formLoading: false,
-    lists,
+    projects,
     onFieldChange: vi.fn(),
     onSuccess: vi.fn(),
     onClose: vi.fn(),
@@ -52,7 +52,7 @@ describe("TaskModal", () => {
     vi.stubGlobal("fetch", fetchMock);
   });
 
-  it("renders create and edit titles, list options, and field change callbacks", () => {
+  it("renders create and edit titles, project options, and field change callbacks", () => {
     const { rerender, props } = setup();
 
     expect(screen.getByRole("heading", { name: "New task" })).toBeInTheDocument();
@@ -62,11 +62,11 @@ describe("TaskModal", () => {
 
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Changed" } });
     fireEvent.change(screen.getByLabelText("Deadline"), { target: { value: "2026-02-03T10:30" } });
-    fireEvent.change(screen.getByLabelText("Project"), { target: { value: "list-2" } });
+    fireEvent.change(screen.getByLabelText("Project"), { target: { value: "project-2" } });
 
     expect(props.onFieldChange).toHaveBeenNthCalledWith(1, "title", "Changed");
     expect(props.onFieldChange).toHaveBeenNthCalledWith(2, "deadline", "2026-02-03T10:30");
-    expect(props.onFieldChange).toHaveBeenNthCalledWith(3, "id_list", "list-2");
+    expect(props.onFieldChange).toHaveBeenNthCalledWith(3, "id_project", "project-2");
 
     rerender(<TaskModal {...props} mode="edit" editTaskId="task-1" />);
     expect(screen.getByRole("heading", { name: "Edit task" })).toBeInTheDocument();
@@ -106,11 +106,11 @@ describe("TaskModal", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("creates a task with a trimmed title and null list when no list is selected", async () => {
+  it("creates a task with a trimmed title and null project when no project is selected", async () => {
     const formData: FormData = {
       title: "  Write tests  ",
       deadline: "2026-01-02T15:04",
-      id_list: "",
+      id_project: "",
     };
     fetchMock.mockResolvedValue(response({ id: "task-1" }));
     const { props } = setup({ formData });
@@ -124,7 +124,7 @@ describe("TaskModal", () => {
       body: JSON.stringify({
         title: "Write tests",
         deadline: new Date("2026-01-02T15:04").toISOString(),
-        id_list: null,
+        id_project: null,
       }),
     });
     expect(props.onError).toHaveBeenCalledWith("");
@@ -132,7 +132,7 @@ describe("TaskModal", () => {
     expect(props.onClose).toHaveBeenCalled();
   });
 
-  it("updates an existing task with PATCH and keeps the selected list", async () => {
+  it("updates an existing task with PATCH and keeps the selected project", async () => {
     fetchMock.mockResolvedValue(response({ id: "task-1" }));
     const { props } = setup({ mode: "edit", editTaskId: "task-1" });
 
@@ -145,7 +145,7 @@ describe("TaskModal", () => {
       body: JSON.stringify({
         title: "Write tests",
         deadline: new Date("2026-01-02T15:04").toISOString(),
-        id_list: "list-1",
+        id_project: "project-1",
       }),
     });
   });

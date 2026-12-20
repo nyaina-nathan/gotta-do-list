@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import type { Filter } from '@/hooks/useTasks';
 import { useTasks } from '@/hooks/useTasks';
-import { useListsContext } from '@/hooks/useListsContext';
+import { useProjectsContext } from '@/hooks/useProjectsContext';
 import { useTaskModal } from '@/hooks/useTaskModal';
 import TaskBoard from '@/components/TaskBoard';
 import TaskModal from '@/components/TaskModal';
@@ -18,8 +18,8 @@ export default function ProjectPage() {
   const projectId = params.projectId;
   const router = useRouter();
 
-  const { lists, listsLoading, renameList, deleteList } = useListsContext();
-  const project = lists.find((list) => list.id === projectId);
+  const { projects, projectsLoading, renameProject, deleteProject } = useProjectsContext();
+  const project = projects.find((project) => project.id === projectId);
 
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(1);
@@ -31,7 +31,7 @@ export default function ProjectPage() {
   const { tasks, meta, loading, error: taskError, toggleTask, deleteTask } = useTasks({
     page,
     filter,
-    selectedListId: projectId,
+    selectedProjectId: projectId,
     refreshKey,
   });
 
@@ -47,10 +47,10 @@ export default function ProjectPage() {
   const handleConfirmDelete = useCallback(async () => {
     if (!project) return false;
     setError('');
-    const ok = await deleteList(project.id);
+    const ok = await deleteProject(project.id);
     if (ok) router.push('/');
     return ok;
-  }, [deleteList, project, router]);
+  }, [deleteProject, project, router]);
 
   async function handleTaskDelete(taskId: string) {
     if (!window.confirm('Delete this task?')) return;
@@ -67,7 +67,7 @@ export default function ProjectPage() {
     modal.openCreate(projectId);
   }
 
-  if (listsLoading) {
+  if (projectsLoading) {
     return (
       <main className="flex min-h-0 flex-col px-3 pb-3 sm:px-5 sm:pb-5 md:col-start-2 md:row-start-2 md:overflow-y-auto md:pt-0 lg:px-6 lg:pb-6">
         <section
@@ -132,7 +132,7 @@ export default function ProjectPage() {
           formData={modal.formData}
           formError={modal.formError}
           formLoading={modal.formLoading}
-          lists={lists}
+          projects={projects}
           onFieldChange={modal.updateField}
           onSuccess={handleModalSuccess}
           onClose={modal.close}
@@ -145,7 +145,7 @@ export default function ProjectPage() {
         <RenameProjectModal
           key={project.id}
           project={project}
-          onRename={renameList}
+          onRename={renameProject}
           onClose={() => setRenaming(false)}
         />
       )}

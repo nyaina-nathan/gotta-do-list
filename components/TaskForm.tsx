@@ -1,7 +1,7 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import type { ListDto } from '@/types/list.types';
+import type { ProjectDto } from '@/types/project.types';
 import type { FormData } from '@/hooks/useTaskModal';
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
   formData: FormData;
   formError: string;
   formLoading: boolean;
-  lists: ListDto[];
+  projects: ProjectDto[];
   onFieldChange: <K extends keyof FormData>(field: K, value: FormData[K]) => void;
   onSubmit: (e: FormEvent) => void;
   onCancel: () => void;
@@ -25,7 +25,7 @@ export default function TaskForm({
   formData,
   formError,
   formLoading,
-  lists,
+  projects,
   onFieldChange,
   onSubmit,
   onCancel,
@@ -76,20 +76,20 @@ export default function TaskForm({
       </div>
 
       <div>
-        <label htmlFor="task-list" className={LABEL_CLASS}>
+        <label htmlFor="task-project" className={LABEL_CLASS}>
           Project
         </label>
         <select
-          id="task-list"
-          value={formData.id_list}
-          onChange={(e) => onFieldChange('id_list', e.target.value)}
+          id="task-project"
+          value={formData.id_project}
+          onChange={(e) => onFieldChange('id_project', e.target.value)}
           disabled={formLoading}
           className={FIELD_CLASS}
         >
           <option value="">No project</option>
-          {lists.map((list) => (
-            <option key={list.id} value={list.id}>
-              {list.title}
+          {projects.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.title}
             </option>
           ))}
         </select>

@@ -386,7 +386,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   tasks: 'tasks',
   users: 'users',
-  lists: 'lists',
+  projects: 'projects',
   refresh_tokens: 'refresh_tokens'
 } as const
 
@@ -403,7 +403,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "tasks" | "users" | "lists" | "refresh_tokens"
+    modelProps: "tasks" | "users" | "projects" | "refresh_tokens"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -555,77 +555,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    lists: {
-      payload: Prisma.$listsPayload<ExtArgs>
-      fields: Prisma.listsFieldRefs
+    projects: {
+      payload: Prisma.$projectsPayload<ExtArgs>
+      fields: Prisma.projectsFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.listsFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload> | null
+          args: Prisma.projectsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.listsFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+          args: Prisma.projectsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>
         }
         findFirst: {
-          args: Prisma.listsFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload> | null
+          args: Prisma.projectsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.listsFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+          args: Prisma.projectsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>
         }
         findMany: {
-          args: Prisma.listsFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>[]
+          args: Prisma.projectsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>[]
         }
         create: {
-          args: Prisma.listsCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+          args: Prisma.projectsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>
         }
         createMany: {
-          args: Prisma.listsCreateManyArgs<ExtArgs>
+          args: Prisma.projectsCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.listsCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>[]
+          args: Prisma.projectsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>[]
         }
         delete: {
-          args: Prisma.listsDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+          args: Prisma.projectsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>
         }
         update: {
-          args: Prisma.listsUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+          args: Prisma.projectsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>
         }
         deleteMany: {
-          args: Prisma.listsDeleteManyArgs<ExtArgs>
+          args: Prisma.projectsDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.listsUpdateManyArgs<ExtArgs>
+          args: Prisma.projectsUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.listsUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>[]
+          args: Prisma.projectsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>[]
         }
         upsert: {
-          args: Prisma.listsUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$listsPayload>
+          args: Prisma.projectsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$projectsPayload>
         }
         aggregate: {
-          args: Prisma.ListsAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateLists>
+          args: Prisma.ProjectsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjects>
         }
         groupBy: {
-          args: Prisma.listsGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ListsGroupByOutputType>[]
+          args: Prisma.projectsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectsGroupByOutputType>[]
         }
         count: {
-          args: Prisma.listsCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ListsCountAggregateOutputType> | number
+          args: Prisma.projectsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectsCountAggregateOutputType> | number
         }
       }
     }
@@ -748,7 +748,7 @@ export const TasksScalarFieldEnum = {
   title: 'title',
   deadline: 'deadline',
   is_done: 'is_done',
-  id_list: 'id_list'
+  id_project: 'id_project'
 } as const
 
 export type TasksScalarFieldEnum = (typeof TasksScalarFieldEnum)[keyof typeof TasksScalarFieldEnum]
@@ -765,14 +765,14 @@ export const UsersScalarFieldEnum = {
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
 
 
-export const ListsScalarFieldEnum = {
+export const ProjectsScalarFieldEnum = {
   id: 'id',
   id_user: 'id_user',
   title: 'title',
   is_favorite: 'is_favorite'
 } as const
 
-export type ListsScalarFieldEnum = (typeof ListsScalarFieldEnum)[keyof typeof ListsScalarFieldEnum]
+export type ProjectsScalarFieldEnum = (typeof ProjectsScalarFieldEnum)[keyof typeof ProjectsScalarFieldEnum]
 
 
 export const Refresh_tokensScalarFieldEnum = {
@@ -977,7 +977,7 @@ export type PrismaClientOptions = ({
 export type GlobalOmitConfig = {
   tasks?: Prisma.tasksOmit
   users?: Prisma.usersOmit
-  lists?: Prisma.listsOmit
+  projects?: Prisma.projectsOmit
   refresh_tokens?: Prisma.refresh_tokensOmit
 }
 

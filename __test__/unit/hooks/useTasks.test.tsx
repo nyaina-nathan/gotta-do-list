@@ -20,8 +20,8 @@ const task: TaskDto = {
   title: "Task",
   deadline: "2026-01-02T15:04:00.000Z",
   is_done: false,
-  id_list: null,
-  list_title: null,
+  id_project: null,
+  project_title: null,
 };
 
 const listResult: TaskListResult = {
@@ -49,7 +49,7 @@ describe("useTasks", () => {
     fetchMock.mockResolvedValue(jsonResponse(listResult));
 
     const { result } = renderHook(() =>
-      useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey: 0 })
+      useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey: 0 })
     );
 
     expect(result.current.loading).toBe(true);
@@ -66,7 +66,7 @@ describe("useTasks", () => {
     fetchMock.mockResolvedValue(jsonResponse(listResult));
 
     renderHook(() =>
-      useTasks({ page: 2, filter: "all", selectedListId: null, refreshKey: 0, perPage: 5 })
+      useTasks({ page: 2, filter: "all", selectedProjectId: null, refreshKey: 0, perPage: 5 })
     );
 
     await waitFor(() =>
@@ -74,22 +74,22 @@ describe("useTasks", () => {
     );
   });
 
-  it("builds active, done, list, and page query parameters", async () => {
+  it("builds active, done, project, and page query parameters", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: [], meta: { page: 3, perPage: 20, total: 0, totalPage: 0 } }));
 
     const { rerender } = renderHook(
-      ({ filter }) => useTasks({ page: 3, filter, selectedListId: "list-1", refreshKey: 0 }),
+      ({ filter }) => useTasks({ page: 3, filter, selectedProjectId: "project-1", refreshKey: 0 }),
       { initialProps: { filter: "active" as "active" | "done" } }
     );
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith("/api/tasks?page=3&perPage=20&is_done=false&id_list=list-1")
+      expect(fetchMock).toHaveBeenCalledWith("/api/tasks?page=3&perPage=20&is_done=false&id_project=project-1")
     );
 
     rerender({ filter: "done" });
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenLastCalledWith("/api/tasks?page=3&perPage=20&is_done=true&id_list=list-1")
+      expect(fetchMock).toHaveBeenLastCalledWith("/api/tasks?page=3&perPage=20&is_done=true&id_project=project-1")
     );
   });
 
@@ -97,7 +97,7 @@ describe("useTasks", () => {
     fetchMock.mockResolvedValue(jsonResponse({}, { ok: false, status: 401 }));
 
     const { result } = renderHook(() =>
-      useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey: 0 })
+      useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey: 0 })
     );
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/login"));
@@ -112,7 +112,7 @@ describe("useTasks", () => {
     );
 
     const { result } = renderHook(() =>
-      useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey: 0 })
+      useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey: 0 })
     );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -129,7 +129,7 @@ describe("useTasks", () => {
       .mockResolvedValueOnce(jsonResponse(listResult));
 
     const { result, rerender } = renderHook(
-      ({ refreshKey }) => useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey }),
+      ({ refreshKey }) => useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey }),
       { initialProps: { refreshKey: 0 } }
     );
 
@@ -147,7 +147,7 @@ describe("useTasks", () => {
       .mockResolvedValueOnce(jsonResponse({ ...task, is_done: true }));
 
     const { result } = renderHook(() =>
-      useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey: 0 })
+      useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey: 0 })
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -169,7 +169,7 @@ describe("useTasks", () => {
       .mockResolvedValueOnce(jsonResponse({ message: "nope" }, { ok: false, status: 500 }));
 
     const { result } = renderHook(() =>
-      useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey: 0 })
+      useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey: 0 })
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -187,7 +187,7 @@ describe("useTasks", () => {
       .mockResolvedValueOnce(jsonResponse({}, { ok: false, status: 204 }));
 
     const { result } = renderHook(() =>
-      useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey: 0 })
+      useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey: 0 })
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -207,7 +207,7 @@ describe("useTasks", () => {
       .mockResolvedValueOnce(jsonResponse({ message: "nope" }, { ok: false, status: 500 }));
 
     const { result } = renderHook(() =>
-      useTasks({ page: 1, filter: "all", selectedListId: null, refreshKey: 0 })
+      useTasks({ page: 1, filter: "all", selectedProjectId: null, refreshKey: 0 })
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
 

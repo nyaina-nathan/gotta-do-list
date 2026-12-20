@@ -33,28 +33,28 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-import ListSidebar from "@/components/ListSidebar";
-import type { ListDto } from "@/types/list.types";
+import ProjectSidebar from "@/components/ProjectSidebar";
+import type { ProjectDto } from "@/types/project.types";
 
-const lists: ListDto[] = [
-  { id: "list-1", id_user: "user-1", title: "Work", isFavorite: true },
-  { id: "list-2", id_user: "user-1", title: "Errands", isFavorite: false },
+const projects: ProjectDto[] = [
+  { id: "project-1", id_user: "user-1", title: "Work", isFavorite: true },
+  { id: "project-2", id_user: "user-1", title: "Errands", isFavorite: false },
 ];
 
-function setup(overrides: Partial<ComponentProps<typeof ListSidebar>> = {}) {
-  const props: ComponentProps<typeof ListSidebar> = {
-    lists,
-    listsLoading: false,
+function setup(overrides: Partial<ComponentProps<typeof ProjectSidebar>> = {}) {
+  const props: ComponentProps<typeof ProjectSidebar> = {
+    projects,
+    projectsLoading: false,
     isOpen: true,
     onClose: vi.fn(),
     onLogout: vi.fn(),
     ...overrides,
   };
-  render(<ListSidebar {...props} />);
+  render(<ProjectSidebar {...props} />);
   return props;
 }
 
-describe("ListSidebar", () => {
+describe("ProjectSidebar", () => {
   beforeEach(() => {
     pathname.current = "/";
   });
@@ -72,14 +72,14 @@ describe("ListSidebar", () => {
     expect(projects).toHaveAttribute("href", "/projects");
     expect(projects).not.toHaveAttribute("aria-current");
 
-    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/projects/list-1");
+    expect(screen.getByRole("link", { name: "Work" })).toHaveAttribute("href", "/projects/project-1");
     expect(screen.getByRole("link", { name: "Work" })).not.toHaveAttribute("aria-current");
     expect(screen.queryByRole("link", { name: "Errands" })).not.toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.queryByText("No list tasks")).not.toBeInTheDocument();
-    expect(screen.queryByText("All lists")).not.toBeInTheDocument();
+    expect(screen.queryByText("No project tasks")).not.toBeInTheDocument();
+    expect(screen.queryByText("All projects")).not.toBeInTheDocument();
   });
 
   it("highlights the projects section link on /projects", () => {
@@ -99,7 +99,7 @@ describe("ListSidebar", () => {
   });
 
   it("highlights the matching project route", () => {
-    pathname.current = "/projects/list-1";
+    pathname.current = "/projects/project-1";
     setup();
 
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
@@ -122,17 +122,17 @@ describe("ListSidebar", () => {
   });
 
   it("shows loading skeletons and an empty state", () => {
-    const baseProps: ComponentProps<typeof ListSidebar> = {
-      lists: [],
-      listsLoading: true,
+    const baseProps: ComponentProps<typeof ProjectSidebar> = {
+      projects: [],
+      projectsLoading: true,
       isOpen: true,
       onClose: vi.fn(),
       onLogout: vi.fn(),
     };
-    const { rerender } = render(<ListSidebar {...baseProps} />);
+    const { rerender } = render(<ProjectSidebar {...baseProps} />);
     expect(screen.queryByText("No pinned projects")).not.toBeInTheDocument();
 
-    rerender(<ListSidebar {...baseProps} listsLoading={false} />);
+    rerender(<ProjectSidebar {...baseProps} projectsLoading={false} />);
     expect(screen.getByText("No pinned projects")).toBeInTheDocument();
   });
 });

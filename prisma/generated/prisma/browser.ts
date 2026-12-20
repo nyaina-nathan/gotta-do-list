@@ -28,10 +28,10 @@ export type tasks = Prisma.tasksModel
  */
 export type users = Prisma.usersModel
 /**
- * Model lists
+ * Model projects
  * 
  */
-export type lists = Prisma.listsModel
+export type projects = Prisma.projectsModel
 /**
  * Model refresh_tokens
  * 

@@ -8,7 +8,7 @@ import {
   GET as taskGET,
   PATCH as taskPATCH,
 } from "@/app/api/tasks/[id]/route";
-import { createList, createTask, createUser, prisma } from "./support/db";
+import { createProject, createTask, createUser, prisma } from "./support/db";
 
 afterAll(async () => {
   await prisma.$disconnect();
@@ -37,7 +37,7 @@ function idContext(id: string) {
 describe("task routes with PostgreSQL", () => {
   it("creates a task through POST /api/tasks and persists it", async () => {
     const user = await createUser();
-    const list = await createList(user.id, "Work");
+    const project = await createProject(user.id, "Work");
 
     const response = await tasksPOST(
       request("http://localhost/api/tasks", {
@@ -46,7 +46,7 @@ describe("task routes with PostgreSQL", () => {
         body: JSON.stringify({
           title: "  From route  ",
           deadline: "2026-02-03T10:30:00.000Z",
-          id_list: list.id,
+          id_project: project.id,
         }),
       }),
       collectionContext
@@ -60,15 +60,15 @@ describe("task routes with PostgreSQL", () => {
       title: "From route",
       deadline: "2026-02-03T10:30:00.000Z",
       is_done: false,
-      id_list: list.id,
-      list_title: "Work",
+      id_project: project.id,
+      project_title: "Work",
     });
-    expect(body).not.toHaveProperty("lists");
+    expect(body).not.toHaveProperty("projects");
 
     await expect(prisma.tasks.findUnique({ where: { id: body.id } })).resolves.toMatchObject({
       title: "From route",
       id_user: user.id,
-      id_list: list.id,
+      id_project: project.id,
     });
   });
 
@@ -92,24 +92,24 @@ describe("task routes with PostgreSQL", () => {
   it("parses filters through GET /api/tasks against real rows", async () => {
     const user = await createUser();
     const other = await createUser();
-    const list = await createList(user.id, "Work");
-    const doneInList = await createTask(user.id, {
+    const project = await createProject(user.id, "Work");
+    const doneInProject = await createTask(user.id, {
       title: "Done",
       deadline: new Date("2026-01-01T00:00:00.000Z"),
       is_done: true,
-      id_list: list.id,
+      id_project: project.id,
     });
-    const openInList = await createTask(user.id, {
+    const openInProject = await createTask(user.id, {
       title: "Open",
       deadline: new Date("2026-01-02T00:00:00.000Z"),
       is_done: false,
-      id_list: list.id,
+      id_project: project.id,
     });
     const openUnassigned = await createTask(user.id, {
       title: "Unassigned",
       deadline: new Date("2026-01-03T00:00:00.000Z"),
       is_done: false,
-      id_list: null,
+      id_project: null,
     });
     await createTask(other.id, { title: "Other", deadline: new Date("2025-01-01T00:00:00.000Z") });
 
@@ -117,34 +117,34 @@ describe("task routes with PostgreSQL", () => {
     expect(all.status).toBe(200);
     const allBody = await all.json();
     expect(allBody.data.map((task: { id: string }) => task.id)).toEqual([
-      doneInList.id,
-      openInList.id,
+      doneInProject.id,
+      openInProject.id,
     ]);
     expect(allBody.meta).toEqual({ page: 1, perPage: 2, total: 3, totalPage: 2 });
 
     const done = await tasksGET(request("http://localhost/api/tasks?is_done=true", { userId: user.id }), collectionContext);
-    expect((await done.json()).data.map((task: { id: string }) => task.id)).toEqual([doneInList.id]);
+    expect((await done.json()).data.map((task: { id: string }) => task.id)).toEqual([doneInProject.id]);
 
     const notTrue = await tasksGET(
       request("http://localhost/api/tasks?is_done=yes", { userId: user.id }),
       collectionContext
     );
     expect((await notTrue.json()).data.map((task: { id: string }) => task.id)).toEqual([
-      openInList.id,
+      openInProject.id,
       openUnassigned.id,
     ]);
 
-    const inList = await tasksGET(
-      request(`http://localhost/api/tasks?id_list=${list.id}`, { userId: user.id }),
+    const inProject = await tasksGET(
+      request(`http://localhost/api/tasks?id_project=${project.id}`, { userId: user.id }),
       collectionContext
     );
-    expect((await inList.json()).data.map((task: { id: string }) => task.id)).toEqual([
-      doneInList.id,
-      openInList.id,
+    expect((await inProject.json()).data.map((task: { id: string }) => task.id)).toEqual([
+      doneInProject.id,
+      openInProject.id,
     ]);
 
     const unassigned = await tasksGET(
-      request("http://localhost/api/tasks?id_list=none", { userId: user.id }),
+      request("http://localhost/api/tasks?id_project=none", { userId: user.id }),
       collectionContext
     );
     expect((await unassigned.json()).data.map((task: { id: string }) => task.id)).toEqual([
@@ -154,15 +154,15 @@ describe("task routes with PostgreSQL", () => {
 
   it("gets, updates, and deletes a task through /api/tasks/[id]", async () => {
     const user = await createUser();
-    const list = await createList(user.id, "Work");
-    const task = await createTask(user.id, { title: "Original", id_list: null });
+    const project = await createProject(user.id, "Work");
+    const task = await createTask(user.id, { title: "Original", id_project: null });
 
     const fetched = await taskGET(
       request(`http://localhost/api/tasks/${task.id}`, { userId: user.id }),
       idContext(task.id)
     );
     expect(fetched.status).toBe(200);
-    expect(await fetched.json()).toMatchObject({ id: task.id, title: "Original", id_list: null });
+    expect(await fetched.json()).toMatchObject({ id: task.id, title: "Original", id_project: null });
 
     const patched = await taskPATCH(
       request(`http://localhost/api/tasks/${task.id}`, {
@@ -172,7 +172,7 @@ describe("task routes with PostgreSQL", () => {
           title: "Updated",
           deadline: "2026-04-05T06:07:00.000Z",
           is_done: true,
-          id_list: list.id,
+          id_project: project.id,
         }),
       }),
       idContext(task.id)
@@ -183,8 +183,8 @@ describe("task routes with PostgreSQL", () => {
       title: "Updated",
       deadline: "2026-04-05T06:07:00.000Z",
       is_done: true,
-      id_list: list.id,
-      list_title: "Work",
+      id_project: project.id,
+      project_title: "Work",
     });
 
     const deleted = await taskDELETE(
@@ -247,10 +247,10 @@ describe("task routes with PostgreSQL", () => {
     });
   });
 
-  it("rejects a foreign list through POST /api/tasks", async () => {
+  it("rejects a foreign project through POST /api/tasks", async () => {
     const user = await createUser();
     const other = await createUser();
-    const otherList = await createList(other.id, "Private");
+    const otherProject = await createProject(other.id, "Private");
 
     const response = await tasksPOST(
       request("http://localhost/api/tasks", {
@@ -259,7 +259,7 @@ describe("task routes with PostgreSQL", () => {
         body: JSON.stringify({
           title: "Task",
           deadline: "2026-02-03T10:30:00.000Z",
-          id_list: otherList.id,
+          id_project: otherProject.id,
         }),
       }),
       collectionContext
@@ -267,7 +267,7 @@ describe("task routes with PostgreSQL", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
-      message: "id_list must reference a list you own",
+      message: "id_project must reference a project you own",
     });
     expect(await prisma.tasks.count({ where: { id_user: user.id } })).toBe(0);
   });

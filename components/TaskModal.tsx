@@ -1,7 +1,7 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import type { ListDto } from '@/types/list.types';
+import type { ProjectDto } from '@/types/project.types';
 import type { FormData } from '@/hooks/useTaskModal';
 
 import TaskForm from './TaskForm';
@@ -12,7 +12,7 @@ type Props = {
   formData: FormData;
   formError: string;
   formLoading: boolean;
-  lists: ListDto[];
+  projects: ProjectDto[];
   onFieldChange: <K extends keyof FormData>(field: K, value: FormData[K]) => void;
   onSuccess: () => void;
   onClose: () => void;
@@ -45,7 +45,7 @@ async function submitTask(props: {
   const body: Record<string, unknown> = {
     title,
     deadline: deadlineDate.toISOString(),
-    id_list: formData.id_list ? formData.id_list : null,
+    id_project: formData.id_project ? formData.id_project : null,
   };
 
   onLoadingChange(true);
@@ -75,7 +75,7 @@ async function submitTask(props: {
 }
 
 export default function TaskModal(props: Props) {
-  const { mode, formData, formError, formLoading, lists, onFieldChange, onClose } = props;
+  const { mode, formData, formError, formLoading, projects, onFieldChange, onClose } = props;
 
   return (
     <div
@@ -112,7 +112,7 @@ export default function TaskModal(props: Props) {
           formData={formData}
           formError={formError}
           formLoading={formLoading}
-          lists={lists}
+          projects={projects}
           onFieldChange={onFieldChange}
           onSubmit={(e) => submitTask(props, e)}
           onCancel={onClose}

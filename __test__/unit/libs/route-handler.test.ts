@@ -14,7 +14,7 @@ describe("withErrorHandler", () => {
 
   it("converts AppError instances into the error envelope", async () => {
     const handler = withErrorHandler(async () => {
-      throw new AppError("Conflict", 409, "lists", "A list with this title already exists");
+      throw new AppError("Conflict", 409, "projects", "A project with this title already exists");
     });
 
     const response = await handler(new Request("http://localhost/test"), ctx);
@@ -23,8 +23,8 @@ describe("withErrorHandler", () => {
     await expect(response.json()).resolves.toEqual({
       title: "Conflict",
       status: 409,
-      origin: "lists",
-      message: "A list with this title already exists",
+      origin: "projects",
+      message: "A project with this title already exists",
     });
   });
 

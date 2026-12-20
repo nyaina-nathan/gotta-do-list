@@ -1,15 +1,15 @@
-export type ListDto = {
+export type ProjectDto = {
   id: string;
   id_user: string;
   title: string;
   isFavorite: boolean;
 };
 
-export type CreateListInput = {
+export type CreateProjectInput = {
   title: string;
 };
 
-export type UpdateListInput = {
+export type UpdateProjectInput = {
   title?: string;
   isFavorite?: boolean;
 };
@@ -19,14 +19,14 @@ export type SetFavoriteResult = {
   error?: string;
 };
 
-export type ListListMeta = {
+export type ProjectListMeta = {
   page: number;
   perPage: number;
   total: number;
   totalPage: number;
 };
 
-export type ListListResult = {
-  data: ListDto[];
-  meta: ListListMeta;
+export type ProjectListResult = {
+  data: ProjectDto[];
+  meta: ProjectListMeta;
 };

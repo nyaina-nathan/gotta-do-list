@@ -10,8 +10,8 @@ const task: TaskDto = {
   title: "Write tests",
   deadline: "2099-01-02T15:04:00.000Z",
   is_done: false,
-  id_list: null,
-  list_title: null,
+  id_project: null,
+  project_title: null,
 };
 
 describe("TaskItem", () => {
@@ -21,7 +21,7 @@ describe("TaskItem", () => {
     const onDelete = vi.fn();
     render(
       <TaskItem
-        task={{ ...task, list_title: "Work" }}
+        task={{ ...task, project_title: "Work" }}
         onToggle={onToggle}
         onEdit={onEdit}
         onDelete={onDelete}
@@ -37,7 +37,7 @@ describe("TaskItem", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit task" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete task" }));
 
-    expect(onToggle).toHaveBeenCalledWith(expect.objectContaining({ id: "task-1", list_title: "Work" }));
+    expect(onToggle).toHaveBeenCalledWith(expect.objectContaining({ id: "task-1", project_title: "Work" }));
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: "task-1" }));
     expect(onDelete).toHaveBeenCalledWith("task-1");
   });
@@ -58,7 +58,7 @@ describe("TaskItem", () => {
   it("uses incomplete-task labelling and no overdue marker for completed tasks", () => {
     render(
       <TaskItem
-        task={{ ...task, is_done: true, deadline: "2000-01-01T00:00:00.000Z", list_title: null }}
+        task={{ ...task, is_done: true, deadline: "2000-01-01T00:00:00.000Z", project_title: null }}
         onToggle={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}

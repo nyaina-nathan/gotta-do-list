@@ -7,8 +7,8 @@ function task(overrides: Partial<TaskDto> & { id: string; deadline: string }): T
     id_user: "user-1",
     title: overrides.id,
     is_done: false,
-    id_list: null,
-    list_title: null,
+    id_project: null,
+    project_title: null,
     ...overrides,
   };
 }

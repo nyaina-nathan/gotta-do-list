@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Filter } from '@/hooks/useTasks';
 import { useTasks } from '@/hooks/useTasks';
-import { useListsContext } from '@/hooks/useListsContext';
+import { useProjectsContext } from '@/hooks/useProjectsContext';
 import { useTaskModal } from '@/hooks/useTaskModal';
 import TaskBoard from '@/components/TaskBoard';
 import TaskModal from '@/components/TaskModal';
@@ -16,11 +16,11 @@ export default function HomePage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState('');
 
-  const { lists } = useListsContext();
+  const { projects } = useProjectsContext();
   const { tasks, meta, loading, error: taskError, toggleTask, deleteTask } = useTasks({
     page,
     filter,
-    selectedListId: null,
+    selectedProjectId: null,
     refreshKey,
     perPage: HOME_TASKS_PER_PAGE,
   });
@@ -79,7 +79,7 @@ export default function HomePage() {
           formData={modal.formData}
           formError={modal.formError}
           formLoading={modal.formLoading}
-          lists={lists}
+          projects={projects}
           onFieldChange={modal.updateField}
           onSuccess={handleModalSuccess}
           onClose={modal.close}

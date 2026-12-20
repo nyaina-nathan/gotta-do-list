@@ -20,8 +20,8 @@ export async function createUser(overrides: Partial<{
   });
 }
 
-export async function createList(userId: string, title = "Work") {
-  return prisma.lists.create({
+export async function createProject(userId: string, title = "Work") {
+  return prisma.projects.create({
     data: { id_user: userId, title },
   });
 }
@@ -32,7 +32,7 @@ export async function createTask(
     title: string;
     deadline: Date;
     is_done: boolean;
-    id_list: string | null;
+    id_project: string | null;
   }> = {}
 ) {
   return prisma.tasks.create({

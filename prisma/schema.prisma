@@ -12,10 +12,10 @@ model tasks {
   id_user  String   @db.Uuid
   title    String   @db.VarChar
   deadline DateTime @db.Timestamptz(6)
-  is_done  Boolean? @default(false)
-  id_list  String?  @db.Uuid
-  lists    lists?   @relation(fields: [id_list], references: [id], onUpdate: NoAction)
-  users    users    @relation(fields: [id_user], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  is_done     Boolean? @default(false)
+  id_project  String?  @db.Uuid
+  projects    projects? @relation(fields: [id_project], references: [id], onUpdate: NoAction)
+  users       users    @relation(fields: [id_user], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
 model users {
@@ -24,12 +24,12 @@ model users {
   email               String           @unique @db.VarChar(255)
   profile_picture_url String?          @db.VarChar
   password_hash       String           @db.VarChar(60)
-  lists               lists[]
+  projects            projects[]
   refresh_tokens      refresh_tokens[]
   tasks               tasks[]
 }
 
-model lists {
+model projects {
   id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   id_user     String  @db.Uuid
   title       String  @db.VarChar(255)

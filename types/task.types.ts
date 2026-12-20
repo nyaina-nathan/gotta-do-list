@@ -4,22 +4,22 @@ export type TaskDto = {
   title: string;
   deadline: string;
   is_done: boolean;
-  id_list: string | null;
-  list_title: string | null;
+  id_project: string | null;
+  project_title: string | null;
 };
 
 export type CreateTaskInput = {
   title: string;
   deadline: string;
   is_done?: boolean;
-  id_list?: string | null;
+  id_project?: string | null;
 };
 
 export type UpdateTaskInput = {
   title?: string;
   deadline?: string;
   is_done?: boolean;
-  id_list?: string | null;
+  id_project?: string | null;
 };
 
 export type TaskListMeta = {

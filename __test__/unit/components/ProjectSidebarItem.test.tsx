@@ -27,22 +27,22 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-import ListSidebarItem from "@/components/ListSidebarItem";
+import ProjectSidebarItem from "@/components/ProjectSidebarItem";
 
-const list = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false };
+const project = { id: "project-1", id_user: "user-1", title: "Work", isFavorite: false };
 
-describe("ListSidebarItem", () => {
+describe("ProjectSidebarItem", () => {
   it("links to the project page and is not current when unselected", () => {
-    render(<ListSidebarItem list={list} isSelected={false} />);
+    render(<ProjectSidebarItem project={project} isSelected={false} />);
 
     const link = screen.getByRole("link", { name: "Work" });
-    expect(link).toHaveAttribute("href", "/projects/list-1");
+    expect(link).toHaveAttribute("href", "/projects/project-1");
     expect(link).not.toHaveAttribute("aria-current");
   });
 
   it("marks the active project with aria-current and calls onNavigate on click", () => {
     const onNavigate = vi.fn();
-    render(<ListSidebarItem list={list} isSelected onNavigate={onNavigate} />);
+    render(<ProjectSidebarItem project={project} isSelected onNavigate={onNavigate} />);
 
     const link = screen.getByRole("link", { name: "Work" });
     expect(link).toHaveAttribute("aria-current", "page");

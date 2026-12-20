@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import type { ListDto } from '@/types/list.types';
+import type { ProjectDto } from '@/types/project.types';
 import { getTaskTone } from '@/lib/task-tone';
 import ProjectActions from './ProjectActions';
 
 type Props = {
-  project: ListDto;
+  project: ProjectDto;
   onRename: () => void;
   onDelete: () => void;
   onToggleFavorite: (id: string, isFavorite: boolean) => Promise<boolean>;

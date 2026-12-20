@@ -29,7 +29,7 @@ vi.mock("next/link", () => ({
 
 import ProjectCard from "@/components/ProjectCard";
 
-const project = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false };
+const project = { id: "project-1", id_user: "user-1", title: "Work", isFavorite: false };
 
 function setup(overrides: Partial<React.ComponentProps<typeof ProjectCard>> = {}) {
   const props: React.ComponentProps<typeof ProjectCard> = {
@@ -48,7 +48,7 @@ describe("ProjectCard", () => {
     setup();
 
     const link = screen.getByRole("link", { name: /Work/ });
-    expect(link).toHaveAttribute("href", "/projects/list-1");
+    expect(link).toHaveAttribute("href", "/projects/project-1");
     expect(screen.getByText("Open project")).toBeInTheDocument();
   });
 
@@ -58,13 +58,13 @@ describe("ProjectCard", () => {
     const pin = screen.getByRole("button", { name: "Pin project" });
     expect(pin).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(pin);
-    expect(props.onToggleFavorite).toHaveBeenCalledWith("list-1", true);
+    expect(props.onToggleFavorite).toHaveBeenCalledWith("project-1", true);
 
     rerender(<ProjectCard {...props} project={{ ...project, isFavorite: true }} />);
     const unpin = screen.getByRole("button", { name: "Unpin project" });
     expect(unpin).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(unpin);
-    expect(props.onToggleFavorite).toHaveBeenLastCalledWith("list-1", false);
+    expect(props.onToggleFavorite).toHaveBeenLastCalledWith("project-1", false);
   });
 
   it("requests rename and delete through the action buttons", () => {

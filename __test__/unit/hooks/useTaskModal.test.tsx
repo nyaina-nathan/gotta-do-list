@@ -11,8 +11,8 @@ const task: TaskDto = {
   title: "Write tests",
   deadline: "2026-01-02T15:04:00.000Z",
   is_done: false,
-  id_list: "list-1",
-  list_title: "Work",
+  id_project: "project-1",
+  project_title: "Work",
 };
 
 describe("useTaskModal", () => {
@@ -21,24 +21,24 @@ describe("useTaskModal", () => {
 
     expect(result.current.modalMode).toBeNull();
     expect(result.current.editTaskId).toBeNull();
-    expect(result.current.formData).toEqual({ title: "", deadline: "", id_list: "" });
+    expect(result.current.formData).toEqual({ title: "", deadline: "", id_project: "" });
     expect(result.current.formError).toBe("");
     expect(result.current.formLoading).toBe(false);
   });
 
-  it("opens in create mode with the selected list or no list", () => {
+  it("opens in create mode with the selected project or no project", () => {
     const { result } = renderHook(() => useTaskModal());
 
-    act(() => result.current.openCreate("list-1"));
+    act(() => result.current.openCreate("project-1"));
     expect(result.current.modalMode).toBe("create");
     expect(result.current.editTaskId).toBeNull();
-    expect(result.current.formData).toEqual({ title: "", deadline: "", id_list: "list-1" });
+    expect(result.current.formData).toEqual({ title: "", deadline: "", id_project: "project-1" });
 
     act(() => result.current.openCreate("none"));
-    expect(result.current.formData.id_list).toBe("");
+    expect(result.current.formData.id_project).toBe("");
 
     act(() => result.current.openCreate(null));
-    expect(result.current.formData.id_list).toBe("");
+    expect(result.current.formData.id_project).toBe("");
   });
 
   it("clears an existing error when opening create mode", () => {
@@ -60,17 +60,17 @@ describe("useTaskModal", () => {
     expect(result.current.formData).toEqual({
       title: "Write tests",
       deadline: "2026-01-02T15:04",
-      id_list: "list-1",
+      id_project: "project-1",
     });
     expect(result.current.formError).toBe("");
   });
 
-  it("maps a null task list to an empty select value", () => {
+  it("maps a task with no project to an empty select value", () => {
     const { result } = renderHook(() => useTaskModal());
 
-    act(() => result.current.openEdit({ ...task, id_list: null }));
+    act(() => result.current.openEdit({ ...task, id_project: null }));
 
-    expect(result.current.formData.id_list).toBe("");
+    expect(result.current.formData.id_project).toBe("");
   });
 
   it("updates fields, error, and loading independently", () => {
@@ -78,7 +78,7 @@ describe("useTaskModal", () => {
 
     act(() => {
       result.current.updateField("title", "New title");
-      result.current.updateField("id_list", "list-2");
+      result.current.updateField("id_project", "project-2");
       result.current.setError("Bad");
       result.current.setLoading(true);
     });
@@ -86,7 +86,7 @@ describe("useTaskModal", () => {
     expect(result.current.formData).toEqual({
       title: "New title",
       deadline: "",
-      id_list: "list-2",
+      id_project: "project-2",
     });
     expect(result.current.formError).toBe("Bad");
     expect(result.current.formLoading).toBe(true);

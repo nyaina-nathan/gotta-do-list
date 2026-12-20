@@ -2,20 +2,20 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import type { ListDto } from '@/types/list.types';
-import ListSidebarItem from './ListSidebarItem';
+import type { ProjectDto } from '@/types/project.types';
+import ProjectSidebarItem from './ProjectSidebarItem';
 
 type Props = {
-  lists: ListDto[];
-  listsLoading: boolean;
+  projects: ProjectDto[];
+  projectsLoading: boolean;
   isOpen: boolean;
   onClose: () => void;
   onLogout: () => void;
 };
 
-export default function ListSidebar({
-  lists,
-  listsLoading,
+export default function ProjectSidebar({
+  projects,
+  projectsLoading,
   isOpen,
   onClose,
   onLogout,
@@ -23,7 +23,7 @@ export default function ListSidebar({
   const pathname = usePathname();
   const isHome = pathname === '/';
   const isProjects = pathname === '/projects';
-  const favoriteLists = lists.filter((list) => list.isFavorite);
+  const favoriteProjects = projects.filter((project) => project.isFavorite);
 
   return (
     <>
@@ -118,19 +118,19 @@ export default function ListSidebar({
 
           <div className="-mr-1 mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
             <div className="space-y-1">
-              {listsLoading ? (
+              {projectsLoading ? (
                 <div className="space-y-2 px-1" aria-hidden="true">
                   <div className="h-9 animate-pulse rounded-[14px] bg-white/65 motion-reduce:animate-none" />
                   <div className="h-9 w-4/5 animate-pulse rounded-[14px] bg-white/50 motion-reduce:animate-none" />
                 </div>
-              ) : favoriteLists.length === 0 ? (
+              ) : favoriteProjects.length === 0 ? (
                 <p className="px-3 py-2 text-xs font-medium text-muted">No pinned projects</p>
               ) : (
-                favoriteLists.map((list) => (
-                  <ListSidebarItem
-                    key={list.id}
-                    list={list}
-                    isSelected={pathname === `/projects/${list.id}`}
+                favoriteProjects.map((project) => (
+                  <ProjectSidebarItem
+                    key={project.id}
+                    project={project}
+                    isSelected={pathname === `/projects/${project.id}`}
                     onNavigate={onClose}
                   />
                 ))

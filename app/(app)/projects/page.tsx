@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import type { ListDto } from '@/types/list.types';
-import { useListsContext } from '@/hooks/useListsContext';
+import type { ProjectDto } from '@/types/project.types';
+import { useProjectsContext } from '@/hooks/useProjectsContext';
 import ProjectCard from '@/components/ProjectCard';
 import AddProjectModal from '@/components/AddProjectModal';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -11,36 +11,36 @@ import RenameProjectModal from '@/components/RenameProjectModal';
 const GRID_CLASS = 'grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 wide:grid-cols-4!';
 
 export default function ProjectsPage() {
-  const { lists, listsLoading, createList, renameList, deleteList, setFavorite } = useListsContext();
+  const { projects, projectsLoading, createProject, renameProject, deleteProject, setFavorite } = useProjectsContext();
   const [error, setError] = useState('');
   const [addingProject, setAddingProject] = useState(false);
-  const [renamingProject, setRenamingProject] = useState<ListDto | null>(null);
-  const [deletingProject, setDeletingProject] = useState<ListDto | null>(null);
+  const [renamingProject, setRenamingProject] = useState<ProjectDto | null>(null);
+  const [deletingProject, setDeletingProject] = useState<ProjectDto | null>(null);
 
-  const sortedLists = useMemo(
+  const sortedProjects = useMemo(
     () =>
-      [...lists].sort((a, b) => {
+      [...projects].sort((a, b) => {
         if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1;
         return a.title.localeCompare(b.title);
       }),
-    [lists]
+    [projects]
   );
 
   const handleConfirmCreate = useCallback(async (title: string) => {
     setError('');
-    return createList(title);
-  }, [createList]);
+    return createProject(title);
+  }, [createProject]);
 
   const handleConfirmRename = useCallback(async (id: string, title: string) => {
     setError('');
-    return renameList(id, title);
-  }, [renameList]);
+    return renameProject(id, title);
+  }, [renameProject]);
 
   const handleConfirmDelete = useCallback(async () => {
     if (!deletingProject) return false;
     setError('');
-    return deleteList(deletingProject.id);
-  }, [deleteList, deletingProject]);
+    return deleteProject(deletingProject.id);
+  }, [deleteProject, deletingProject]);
 
   const handleToggleFavorite = useCallback(async (id: string, isFavorite: boolean) => {
     setError('');
@@ -66,9 +66,9 @@ export default function ProjectsPage() {
               Projects
             </h2>
             <p className="mt-0.5 truncate text-xs font-medium text-muted">
-              {listsLoading
+              {projectsLoading
                 ? 'Loading projects...'
-                : `${lists.length} ${lists.length === 1 ? 'project' : 'projects'}`}
+                : `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`}
             </p>
           </div>
 
@@ -104,7 +104,7 @@ export default function ProjectsPage() {
           </div>
 
           <div className="flex flex-1 flex-col pt-2">
-            {listsLoading ? (
+            {projectsLoading ? (
               <div className={GRID_CLASS} aria-busy="true">
                 <span className="sr-only">Loading projects</span>
                 {[1, 2, 3].map((i) => (
@@ -115,7 +115,7 @@ export default function ProjectsPage() {
                   />
                 ))}
               </div>
-            ) : lists.length === 0 ? (
+            ) : projects.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center sm:py-20">
                 <span
                   className="mb-4 flex h-14 w-14 items-center justify-center rounded-[20px] bg-accent-soft text-accent-strong"
@@ -132,7 +132,7 @@ export default function ProjectsPage() {
               </div>
             ) : (
               <div className={GRID_CLASS}>
-                {sortedLists.map((project) => (
+                {sortedProjects.map((project) => (
                   <ProjectCard
                     key={project.id}
                     project={project}

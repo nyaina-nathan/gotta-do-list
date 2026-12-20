@@ -7,8 +7,8 @@ import type { TaskDto, TaskListMeta } from "@/types/task.types";
 const base = {
   id_user: "user-1",
   is_done: false,
-  id_list: null,
-  list_title: null,
+  id_project: null,
+  project_title: null,
 };
 
 const tasks: TaskDto[] = [

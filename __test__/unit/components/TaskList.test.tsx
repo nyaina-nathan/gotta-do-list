@@ -10,8 +10,8 @@ const task: TaskDto = {
   title: "Write tests",
   deadline: "2099-01-02T15:04:00.000Z",
   is_done: false,
-  id_list: null,
-  list_title: null,
+  id_project: null,
+  project_title: null,
 };
 
 const meta: TaskListMeta = { page: 1, perPage: 20, total: 1, totalPage: 1 };

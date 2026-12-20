@@ -36,9 +36,9 @@ export default function TaskItem({ task, onToggle, onEdit, onDelete }: Props) {
         </button>
 
         <div className="min-w-0 flex-1">
-          {task.list_title && (
+          {task.project_title && (
             <span className="inline-flex max-w-full items-center rounded-full bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-ink-soft">
-              <span className="truncate">{task.list_title}</span>
+              <span className="truncate">{task.project_title}</span>
             </span>
           )}
         </div>

@@ -9,8 +9,8 @@ function task(overrides: Partial<TaskDto> = {}): TaskDto {
     title: "Task",
     deadline: "2026-01-02T15:04:00.000Z",
     is_done: false,
-    id_list: null,
-    list_title: null,
+    id_project: null,
+    project_title: null,
     ...overrides,
   };
 }

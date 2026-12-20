@@ -27,8 +27,8 @@ const task = {
   title: "Task",
   deadline: "2026-01-02T15:04:00.000Z",
   is_done: false,
-  id_list: null,
-  list_title: null,
+  id_project: null,
+  project_title: null,
 };
 
 function get(url: string, userId: string | null = "user-1") {
@@ -68,7 +68,7 @@ describe("task routes", () => {
       service.listTasks.mockResolvedValue({ data: [task], meta: { page: 2, perPage: 5, total: 1, totalPage: 1 } });
 
       const response = await tasksGET(
-        get("http://localhost/api/tasks?page=2&perPage=5&is_done=true&id_list=list-1"),
+        get("http://localhost/api/tasks?page=2&perPage=5&is_done=true&id_project=project-1"),
         { params: Promise.resolve({}) }
       );
 
@@ -81,7 +81,7 @@ describe("task routes", () => {
         page: 2,
         perPage: 5,
         is_done: true,
-        id_list: "list-1",
+        id_project: "project-1",
       });
     });
 
@@ -94,7 +94,7 @@ describe("task routes", () => {
         page: undefined,
         perPage: undefined,
         is_done: undefined,
-        id_list: undefined,
+        id_project: undefined,
       });
     });
 
@@ -111,14 +111,14 @@ describe("task routes", () => {
       }
     );
 
-    it.each(["null", "none"])("maps id_list=%s to null", async (value) => {
+    it.each(["null", "none"])("maps id_project=%s to null", async (value) => {
       service.listTasks.mockResolvedValue({ data: [], meta: { page: 1, perPage: 20, total: 0, totalPage: 0 } });
 
-      await tasksGET(get(`http://localhost/api/tasks?id_list=${value}`), {
+      await tasksGET(get(`http://localhost/api/tasks?id_project=${value}`), {
         params: Promise.resolve({}),
       });
 
-      expect(service.listTasks.mock.calls[0][1].id_list).toBeNull();
+      expect(service.listTasks.mock.calls[0][1].id_project).toBeNull();
     });
 
     it.each(["abc", "0", "-1", "1.5", "Infinity"])("rejects invalid page=%s", async (page) => {

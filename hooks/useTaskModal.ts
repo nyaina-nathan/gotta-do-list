@@ -9,21 +9,21 @@ export type ModalMode = 'create' | 'edit' | null;
 export type FormData = {
   title: string;
   deadline: string;
-  id_list: string;
+  id_project: string;
 };
 
 export function useTaskModal() {
   const [modalMode, setModalMode] = useState<ModalMode>(null);
   const [editTaskId, setEditTaskId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<FormData>({ title: '', deadline: '', id_list: '' });
+  const [formData, setFormData] = useState<FormData>({ title: '', deadline: '', id_project: '' });
   const [formError, setFormError] = useState('');
   const [formLoading, setFormLoading] = useState(false);
 
-  const openCreate = useCallback((selectedListId: string | null) => {
+  const openCreate = useCallback((selectedProjectId: string | null) => {
     setFormData({
       title: '',
       deadline: '',
-      id_list: selectedListId && selectedListId !== 'none' ? selectedListId : '',
+      id_project: selectedProjectId && selectedProjectId !== 'none' ? selectedProjectId : '',
     });
     setFormError('');
     setEditTaskId(null);
@@ -34,7 +34,7 @@ export function useTaskModal() {
     setFormData({
       title: task.title,
       deadline: isoToDatetimeLocal(task.deadline),
-      id_list: task.id_list ?? '',
+      id_project: task.id_project ?? '',
     });
     setFormError('');
     setEditTaskId(task.id);

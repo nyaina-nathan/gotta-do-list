@@ -1,11 +1,11 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
-import type { ListDto } from '@/types/list.types';
+import type { ProjectDto } from '@/types/project.types';
 import ModalShell from './ModalShell';
 
 type Props = {
-  project: ListDto;
+  project: ProjectDto;
   onRename: (id: string, title: string) => Promise<boolean>;
   onClose: () => void;
 };

@@ -182,7 +182,7 @@ export type usersWhereInput = {
   email?: Prisma.StringFilter<"users"> | string
   profile_picture_url?: Prisma.StringNullableFilter<"users"> | string | null
   password_hash?: Prisma.StringFilter<"users"> | string
-  lists?: Prisma.ListsListRelationFilter
+  projects?: Prisma.ProjectsListRelationFilter
   refresh_tokens?: Prisma.Refresh_tokensListRelationFilter
   tasks?: Prisma.TasksListRelationFilter
 }
@@ -193,7 +193,7 @@ export type usersOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   profile_picture_url?: Prisma.SortOrderInput | Prisma.SortOrder
   password_hash?: Prisma.SortOrder
-  lists?: Prisma.listsOrderByRelationAggregateInput
+  projects?: Prisma.projectsOrderByRelationAggregateInput
   refresh_tokens?: Prisma.refresh_tokensOrderByRelationAggregateInput
   tasks?: Prisma.tasksOrderByRelationAggregateInput
 }
@@ -207,7 +207,7 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   username?: Prisma.StringFilter<"users"> | string
   profile_picture_url?: Prisma.StringNullableFilter<"users"> | string | null
   password_hash?: Prisma.StringFilter<"users"> | string
-  lists?: Prisma.ListsListRelationFilter
+  projects?: Prisma.ProjectsListRelationFilter
   refresh_tokens?: Prisma.Refresh_tokensListRelationFilter
   tasks?: Prisma.TasksListRelationFilter
 }, "id" | "email">
@@ -240,7 +240,7 @@ export type usersCreateInput = {
   email: string
   profile_picture_url?: string | null
   password_hash: string
-  lists?: Prisma.listsCreateNestedManyWithoutUsersInput
+  projects?: Prisma.projectsCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
 }
@@ -251,7 +251,7 @@ export type usersUncheckedCreateInput = {
   email: string
   profile_picture_url?: string | null
   password_hash: string
-  lists?: Prisma.listsUncheckedCreateNestedManyWithoutUsersInput
+  projects?: Prisma.projectsUncheckedCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
 }
@@ -262,7 +262,7 @@ export type usersUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   profile_picture_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  lists?: Prisma.listsUpdateManyWithoutUsersNestedInput
+  projects?: Prisma.projectsUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
 }
@@ -273,7 +273,7 @@ export type usersUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   profile_picture_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  lists?: Prisma.listsUncheckedUpdateManyWithoutUsersNestedInput
+  projects?: Prisma.projectsUncheckedUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
 }
@@ -345,18 +345,18 @@ export type usersUpdateOneRequiredWithoutTasksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutTasksInput, Prisma.usersUpdateWithoutTasksInput>, Prisma.usersUncheckedUpdateWithoutTasksInput>
 }
 
-export type usersCreateNestedOneWithoutListsInput = {
-  create?: Prisma.XOR<Prisma.usersCreateWithoutListsInput, Prisma.usersUncheckedCreateWithoutListsInput>
-  connectOrCreate?: Prisma.usersCreateOrConnectWithoutListsInput
+export type usersCreateNestedOneWithoutProjectsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutProjectsInput, Prisma.usersUncheckedCreateWithoutProjectsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutProjectsInput
   connect?: Prisma.usersWhereUniqueInput
 }
 
-export type usersUpdateOneRequiredWithoutListsNestedInput = {
-  create?: Prisma.XOR<Prisma.usersCreateWithoutListsInput, Prisma.usersUncheckedCreateWithoutListsInput>
-  connectOrCreate?: Prisma.usersCreateOrConnectWithoutListsInput
-  upsert?: Prisma.usersUpsertWithoutListsInput
+export type usersUpdateOneRequiredWithoutProjectsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutProjectsInput, Prisma.usersUncheckedCreateWithoutProjectsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutProjectsInput
+  upsert?: Prisma.usersUpsertWithoutProjectsInput
   connect?: Prisma.usersWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutListsInput, Prisma.usersUpdateWithoutListsInput>, Prisma.usersUncheckedUpdateWithoutListsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutProjectsInput, Prisma.usersUpdateWithoutProjectsInput>, Prisma.usersUncheckedUpdateWithoutProjectsInput>
 }
 
 export type usersCreateNestedOneWithoutRefresh_tokensInput = {
@@ -379,7 +379,7 @@ export type usersCreateWithoutTasksInput = {
   email: string
   profile_picture_url?: string | null
   password_hash: string
-  lists?: Prisma.listsCreateNestedManyWithoutUsersInput
+  projects?: Prisma.projectsCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
 }
 
@@ -389,7 +389,7 @@ export type usersUncheckedCreateWithoutTasksInput = {
   email: string
   profile_picture_url?: string | null
   password_hash: string
-  lists?: Prisma.listsUncheckedCreateNestedManyWithoutUsersInput
+  projects?: Prisma.projectsUncheckedCreateNestedManyWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
 }
 
@@ -415,7 +415,7 @@ export type usersUpdateWithoutTasksInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   profile_picture_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  lists?: Prisma.listsUpdateManyWithoutUsersNestedInput
+  projects?: Prisma.projectsUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
 }
 
@@ -425,11 +425,11 @@ export type usersUncheckedUpdateWithoutTasksInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   profile_picture_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  lists?: Prisma.listsUncheckedUpdateManyWithoutUsersNestedInput
+  projects?: Prisma.projectsUncheckedUpdateManyWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
 }
 
-export type usersCreateWithoutListsInput = {
+export type usersCreateWithoutProjectsInput = {
   id?: string
   username: string
   email: string
@@ -439,7 +439,7 @@ export type usersCreateWithoutListsInput = {
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
 }
 
-export type usersUncheckedCreateWithoutListsInput = {
+export type usersUncheckedCreateWithoutProjectsInput = {
   id?: string
   username: string
   email: string
@@ -449,23 +449,23 @@ export type usersUncheckedCreateWithoutListsInput = {
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
 }
 
-export type usersCreateOrConnectWithoutListsInput = {
+export type usersCreateOrConnectWithoutProjectsInput = {
   where: Prisma.usersWhereUniqueInput
-  create: Prisma.XOR<Prisma.usersCreateWithoutListsInput, Prisma.usersUncheckedCreateWithoutListsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutProjectsInput, Prisma.usersUncheckedCreateWithoutProjectsInput>
 }
 
-export type usersUpsertWithoutListsInput = {
-  update: Prisma.XOR<Prisma.usersUpdateWithoutListsInput, Prisma.usersUncheckedUpdateWithoutListsInput>
-  create: Prisma.XOR<Prisma.usersCreateWithoutListsInput, Prisma.usersUncheckedCreateWithoutListsInput>
+export type usersUpsertWithoutProjectsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutProjectsInput, Prisma.usersUncheckedUpdateWithoutProjectsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutProjectsInput, Prisma.usersUncheckedCreateWithoutProjectsInput>
   where?: Prisma.usersWhereInput
 }
 
-export type usersUpdateToOneWithWhereWithoutListsInput = {
+export type usersUpdateToOneWithWhereWithoutProjectsInput = {
   where?: Prisma.usersWhereInput
-  data: Prisma.XOR<Prisma.usersUpdateWithoutListsInput, Prisma.usersUncheckedUpdateWithoutListsInput>
+  data: Prisma.XOR<Prisma.usersUpdateWithoutProjectsInput, Prisma.usersUncheckedUpdateWithoutProjectsInput>
 }
 
-export type usersUpdateWithoutListsInput = {
+export type usersUpdateWithoutProjectsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -475,7 +475,7 @@ export type usersUpdateWithoutListsInput = {
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
 }
 
-export type usersUncheckedUpdateWithoutListsInput = {
+export type usersUncheckedUpdateWithoutProjectsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   username?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -491,7 +491,7 @@ export type usersCreateWithoutRefresh_tokensInput = {
   email: string
   profile_picture_url?: string | null
   password_hash: string
-  lists?: Prisma.listsCreateNestedManyWithoutUsersInput
+  projects?: Prisma.projectsCreateNestedManyWithoutUsersInput
   tasks?: Prisma.tasksCreateNestedManyWithoutUsersInput
 }
 
@@ -501,7 +501,7 @@ export type usersUncheckedCreateWithoutRefresh_tokensInput = {
   email: string
   profile_picture_url?: string | null
   password_hash: string
-  lists?: Prisma.listsUncheckedCreateNestedManyWithoutUsersInput
+  projects?: Prisma.projectsUncheckedCreateNestedManyWithoutUsersInput
   tasks?: Prisma.tasksUncheckedCreateNestedManyWithoutUsersInput
 }
 
@@ -527,7 +527,7 @@ export type usersUpdateWithoutRefresh_tokensInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   profile_picture_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  lists?: Prisma.listsUpdateManyWithoutUsersNestedInput
+  projects?: Prisma.projectsUpdateManyWithoutUsersNestedInput
   tasks?: Prisma.tasksUpdateManyWithoutUsersNestedInput
 }
 
@@ -537,7 +537,7 @@ export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   profile_picture_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   password_hash?: Prisma.StringFieldUpdateOperationsInput | string
-  lists?: Prisma.listsUncheckedUpdateManyWithoutUsersNestedInput
+  projects?: Prisma.projectsUncheckedUpdateManyWithoutUsersNestedInput
   tasks?: Prisma.tasksUncheckedUpdateManyWithoutUsersNestedInput
 }
 
@@ -547,13 +547,13 @@ export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
  */
 
 export type UsersCountOutputType = {
-  lists: number
+  projects: number
   refresh_tokens: number
   tasks: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lists?: boolean | UsersCountOutputTypeCountListsArgs
+  projects?: boolean | UsersCountOutputTypeCountProjectsArgs
   refresh_tokens?: boolean | UsersCountOutputTypeCountRefresh_tokensArgs
   tasks?: boolean | UsersCountOutputTypeCountTasksArgs
 }
@@ -571,8 +571,8 @@ export type UsersCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
 /**
  * UsersCountOutputType without action
  */
-export type UsersCountOutputTypeCountListsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.listsWhereInput
+export type UsersCountOutputTypeCountProjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.projectsWhereInput
 }
 
 /**
@@ -596,7 +596,7 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   email?: boolean
   profile_picture_url?: boolean
   password_hash?: boolean
-  lists?: boolean | Prisma.users$listsArgs<ExtArgs>
+  projects?: boolean | Prisma.users$projectsArgs<ExtArgs>
   refresh_tokens?: boolean | Prisma.users$refresh_tokensArgs<ExtArgs>
   tasks?: boolean | Prisma.users$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
@@ -628,7 +628,7 @@ export type usersSelectScalar = {
 
 export type usersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "email" | "profile_picture_url" | "password_hash", ExtArgs["result"]["users"]>
 export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  lists?: boolean | Prisma.users$listsArgs<ExtArgs>
+  projects?: boolean | Prisma.users$projectsArgs<ExtArgs>
   refresh_tokens?: boolean | Prisma.users$refresh_tokensArgs<ExtArgs>
   tasks?: boolean | Prisma.users$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
@@ -639,7 +639,7 @@ export type usersIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "users"
   objects: {
-    lists: Prisma.$listsPayload<ExtArgs>[]
+    projects: Prisma.$projectsPayload<ExtArgs>[]
     refresh_tokens: Prisma.$refresh_tokensPayload<ExtArgs>[]
     tasks: Prisma.$tasksPayload<ExtArgs>[]
   }
@@ -1043,7 +1043,7 @@ readonly fields: usersFieldRefs;
  */
 export interface Prisma__usersClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  lists<T extends Prisma.users$listsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$listsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$listsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  projects<T extends Prisma.users$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$projectsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refresh_tokens<T extends Prisma.users$refresh_tokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$refresh_tokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$refresh_tokensPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tasks<T extends Prisma.users$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$tasksPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1473,27 +1473,27 @@ export type usersDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
- * users.lists
+ * users.projects
  */
-export type users$listsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type users$projectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the lists
+   * Select specific fields to fetch from the projects
    */
-  select?: Prisma.listsSelect<ExtArgs> | null
+  select?: Prisma.projectsSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the lists
+   * Omit specific fields from the projects
    */
-  omit?: Prisma.listsOmit<ExtArgs> | null
+  omit?: Prisma.projectsOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.listsInclude<ExtArgs> | null
-  where?: Prisma.listsWhereInput
-  orderBy?: Prisma.listsOrderByWithRelationInput | Prisma.listsOrderByWithRelationInput[]
-  cursor?: Prisma.listsWhereUniqueInput
+  include?: Prisma.projectsInclude<ExtArgs> | null
+  where?: Prisma.projectsWhereInput
+  orderBy?: Prisma.projectsOrderByWithRelationInput | Prisma.projectsOrderByWithRelationInput[]
+  cursor?: Prisma.projectsWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ListsScalarFieldEnum | Prisma.ListsScalarFieldEnum[]
+  distinct?: Prisma.ProjectsScalarFieldEnum | Prisma.ProjectsScalarFieldEnum[]
 }
 
 /**

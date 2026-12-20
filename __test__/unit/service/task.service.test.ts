@@ -10,7 +10,7 @@ const prismaMock = vi.hoisted(() => ({
     update: vi.fn(),
     delete: vi.fn(),
   },
-  lists: {
+  projects: {
     findUnique: vi.fn(),
   },
 }));
@@ -32,8 +32,8 @@ const taskRow = {
   title: "Write tests",
   deadline,
   is_done: true,
-  id_list: "list-1",
-  lists: { title: "Work" },
+  id_project: "project-1",
+  projects: { title: "Work" },
 };
 const taskDto = {
   id: "task-1",
@@ -41,8 +41,8 @@ const taskDto = {
   title: "Write tests",
   deadline: deadline.toISOString(),
   is_done: true,
-  id_list: "list-1",
-  list_title: "Work",
+  id_project: "project-1",
+  project_title: "Work",
 };
 
 async function expectError(
@@ -74,7 +74,7 @@ describe("task.service", () => {
         orderBy: { deadline: "asc" },
         skip: 0,
         take: 20,
-        include: { lists: { select: { title: true } } },
+        include: { projects: { select: { title: true } } },
       });
       expect(result).toEqual({
         data: [],
@@ -90,15 +90,15 @@ describe("task.service", () => {
         page: 2,
         perPage: 1,
         is_done: false,
-        id_list: null,
+        id_project: null,
       });
 
       expect(prismaMock.tasks.findMany).toHaveBeenCalledWith({
-        where: { id_user: "user-1", is_done: false, id_list: null },
+        where: { id_user: "user-1", is_done: false, id_project: null },
         orderBy: { deadline: "asc" },
         skip: 1,
         take: 1,
-        include: { lists: { select: { title: true } } },
+        include: { projects: { select: { title: true } } },
       });
       expect(result).toEqual({
         data: [taskDto],
@@ -110,19 +110,19 @@ describe("task.service", () => {
       prismaMock.tasks.count.mockResolvedValue(2);
       prismaMock.tasks.findMany.mockResolvedValue([]);
 
-      await listTasks("user-1", { is_done: true, id_list: "list-1" });
+      await listTasks("user-1", { is_done: true, id_project: "project-1" });
 
       expect(prismaMock.tasks.findMany.mock.calls[0][0].where).toEqual({
         id_user: "user-1",
         is_done: true,
-        id_list: "list-1",
+        id_project: "project-1",
       });
     });
 
     it("maps nullable fields in rows to DTO defaults", async () => {
       prismaMock.tasks.count.mockResolvedValue(1);
       prismaMock.tasks.findMany.mockResolvedValue([
-        { ...taskRow, is_done: null, id_list: null, lists: null },
+        { ...taskRow, is_done: null, id_project: null, projects: null },
       ]);
 
       const result = await listTasks("user-1", {});
@@ -130,8 +130,8 @@ describe("task.service", () => {
       expect(result.data[0]).toEqual({
         ...taskDto,
         is_done: false,
-        id_list: null,
-        list_title: null,
+        id_project: null,
+        project_title: null,
       });
     });
 
@@ -154,7 +154,7 @@ describe("task.service", () => {
 
   describe("createTask", () => {
     beforeEach(() => {
-      prismaMock.lists.findUnique.mockResolvedValue({ id: "list-1", id_user: "user-1" });
+      prismaMock.projects.findUnique.mockResolvedValue({ id: "project-1", id_user: "user-1" });
       prismaMock.tasks.create.mockResolvedValue(taskRow);
     });
 
@@ -170,43 +170,43 @@ describe("task.service", () => {
           title: "Write tests",
           deadline,
           is_done: false,
-          id_list: undefined,
+          id_project: undefined,
         },
-        include: { lists: { select: { title: true } } },
+        include: { projects: { select: { title: true } } },
       });
       expect(result).toEqual(taskDto);
     });
 
-    it("accepts explicit values and validates that the list belongs to the user", async () => {
+    it("accepts explicit values and validates that the project belongs to the user", async () => {
       await createTask("user-1", {
         title: "Task",
         deadline: "2026-02-03T10:30:00.000Z",
         is_done: true,
-        id_list: "list-1",
+        id_project: "project-1",
       });
 
-      expect(prismaMock.lists.findUnique).toHaveBeenCalledWith({ where: { id: "list-1" } });
+      expect(prismaMock.projects.findUnique).toHaveBeenCalledWith({ where: { id: "project-1" } });
       expect(prismaMock.tasks.create).toHaveBeenCalledWith({
         data: {
           id_user: "user-1",
           title: "Task",
           deadline,
           is_done: true,
-          id_list: "list-1",
+          id_project: "project-1",
         },
-        include: { lists: { select: { title: true } } },
+        include: { projects: { select: { title: true } } },
       });
     });
 
-    it("skips the list lookup for explicit null and passes undefined to Prisma", async () => {
+    it("skips the project lookup for explicit null and passes undefined to Prisma", async () => {
       await createTask("user-1", {
         title: "Task",
         deadline: "2026-02-03T10:30:00.000Z",
-        id_list: null,
+        id_project: null,
       });
 
-      expect(prismaMock.lists.findUnique).not.toHaveBeenCalled();
-      expect(prismaMock.tasks.create.mock.calls[0][0].data.id_list).toBeUndefined();
+      expect(prismaMock.projects.findUnique).not.toHaveBeenCalled();
+      expect(prismaMock.tasks.create.mock.calls[0][0].data.id_project).toBeUndefined();
     });
 
     it.each([
@@ -248,37 +248,37 @@ describe("task.service", () => {
       );
     });
 
-    it("ignores non-boolean is_done and non-string, non-null id_list", async () => {
+    it("ignores non-boolean is_done and non-string, non-null id_project", async () => {
       await createTask("user-1", {
         title: "Task",
         deadline: "2026-02-03T10:30:00.000Z",
         is_done: "yes",
-        id_list: 42,
+        id_project: 42,
       });
 
-      expect(prismaMock.lists.findUnique).not.toHaveBeenCalled();
+      expect(prismaMock.projects.findUnique).not.toHaveBeenCalled();
       expect(prismaMock.tasks.create.mock.calls[0][0].data).toMatchObject({
         is_done: false,
-        id_list: undefined,
+        id_project: undefined,
       });
     });
 
     it.each([
       [null],
-      [{ id: "list-1", id_user: "user-2" }],
-    ])("rejects a missing or foreign list", async (list) => {
-      prismaMock.lists.findUnique.mockResolvedValue(list);
+      [{ id: "project-1", id_user: "user-2" }],
+    ])("rejects a missing or foreign project", async (project) => {
+      prismaMock.projects.findUnique.mockResolvedValue(project);
 
       await expectError(
         createTask("user-1", {
           title: "Task",
           deadline: "2026-02-03T10:30:00.000Z",
-          id_list: "list-1",
+          id_project: "project-1",
         }),
         {
           status: 400,
           origin: "validation",
-          message: "id_list must reference a list you own",
+          message: "id_project must reference a project you own",
         }
       );
       expect(prismaMock.tasks.create).not.toHaveBeenCalled();
@@ -286,13 +286,13 @@ describe("task.service", () => {
   });
 
   describe("getTask", () => {
-    it("returns a DTO including the list title", async () => {
+    it("returns a DTO including the project title", async () => {
       prismaMock.tasks.findUnique.mockResolvedValue(taskRow);
 
       await expect(getTask("user-1", "task-1")).resolves.toEqual(taskDto);
       expect(prismaMock.tasks.findUnique).toHaveBeenCalledWith({
         where: { id: "task-1" },
-        include: { lists: { select: { title: true } } },
+        include: { projects: { select: { title: true } } },
       });
     });
 
@@ -321,7 +321,7 @@ describe("task.service", () => {
     beforeEach(() => {
       prismaMock.tasks.findUnique.mockResolvedValue(taskRow);
       prismaMock.tasks.update.mockResolvedValue(taskRow);
-      prismaMock.lists.findUnique.mockResolvedValue({ id: "list-2", id_user: "user-1" });
+      prismaMock.projects.findUnique.mockResolvedValue({ id: "project-2", id_user: "user-1" });
     });
 
     it("updates only the supplied fields and returns a DTO", async () => {
@@ -331,15 +331,15 @@ describe("task.service", () => {
         title: "Updated",
         deadline: nextDeadline,
         is_done: false,
-        id_list: null,
-        lists: null,
+        id_project: null,
+        projects: null,
       });
 
       const result = await updateTask("user-1", "task-1", {
         title: "  Updated  ",
         deadline: "2026-03-04T12:00:00.000Z",
         is_done: false,
-        id_list: null,
+        id_project: null,
       });
 
       expect(prismaMock.tasks.update).toHaveBeenCalledWith({
@@ -348,45 +348,45 @@ describe("task.service", () => {
           title: "Updated",
           deadline: nextDeadline,
           is_done: false,
-          id_list: null,
+          id_project: null,
         },
-        include: { lists: { select: { title: true } } },
+        include: { projects: { select: { title: true } } },
       });
       expect(result).toEqual({
         ...taskDto,
         title: "Updated",
         deadline: nextDeadline.toISOString(),
         is_done: false,
-        id_list: null,
-        list_title: null,
+        id_project: null,
+        project_title: null,
       });
     });
 
-    it("validates and updates id_list when it is a string", async () => {
-      await updateTask("user-1", "task-1", { id_list: "list-2" });
+    it("validates and updates id_project when it is a string", async () => {
+      await updateTask("user-1", "task-1", { id_project: "project-2" });
 
-      expect(prismaMock.lists.findUnique).toHaveBeenCalledWith({ where: { id: "list-2" } });
+      expect(prismaMock.projects.findUnique).toHaveBeenCalledWith({ where: { id: "project-2" } });
       expect(prismaMock.tasks.update).toHaveBeenCalledWith(
-        expect.objectContaining({ data: { id_list: "list-2" } })
+        expect.objectContaining({ data: { id_project: "project-2" } })
       );
     });
 
-    it("rejects a missing or foreign list", async () => {
-      prismaMock.lists.findUnique.mockResolvedValue({ id: "list-2", id_user: "user-2" });
+    it("rejects a missing or foreign project", async () => {
+      prismaMock.projects.findUnique.mockResolvedValue({ id: "project-2", id_user: "user-2" });
 
-      await expectError(updateTask("user-1", "task-1", { id_list: "list-2" }), {
+      await expectError(updateTask("user-1", "task-1", { id_project: "project-2" }), {
         status: 400,
         origin: "validation",
-        message: "id_list must reference a list you own",
+        message: "id_project must reference a project you own",
       });
       expect(prismaMock.tasks.update).not.toHaveBeenCalled();
     });
 
-    it("rejects an id_list that is neither a string nor null", async () => {
-      await expectError(updateTask("user-1", "task-1", { id_list: 42 }), {
+    it("rejects an id_project that is neither a string nor null", async () => {
+      await expectError(updateTask("user-1", "task-1", { id_project: 42 }), {
         status: 400,
         origin: "validation",
-        message: "id_list must be a string or null",
+        message: "id_project must be a string or null",
       });
     });
 

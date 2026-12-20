@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import RenameProjectModal from "@/components/RenameProjectModal";
 
-const project = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: false };
+const project = { id: "project-1", id_user: "user-1", title: "Work", isFavorite: false };
 
 function setup(overrides: Partial<React.ComponentProps<typeof RenameProjectModal>> = {}) {
   const props: React.ComponentProps<typeof RenameProjectModal> = {
@@ -26,7 +26,7 @@ describe("RenameProjectModal", () => {
     fireEvent.change(input, { target: { value: "  Job  " } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    await waitFor(() => expect(props.onRename).toHaveBeenCalledWith("list-1", "Job"));
+    await waitFor(() => expect(props.onRename).toHaveBeenCalledWith("project-1", "Job"));
     await waitFor(() => expect(props.onClose).toHaveBeenCalledTimes(1));
   });
 

@@ -53,7 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   tasks: 'tasks',
   users: 'users',
-  lists: 'lists',
+  projects: 'projects',
   refresh_tokens: 'refresh_tokens'
 } as const
 
@@ -79,7 +79,7 @@ export const TasksScalarFieldEnum = {
   title: 'title',
   deadline: 'deadline',
   is_done: 'is_done',
-  id_list: 'id_list'
+  id_project: 'id_project'
 } as const
 
 export type TasksScalarFieldEnum = (typeof TasksScalarFieldEnum)[keyof typeof TasksScalarFieldEnum]
@@ -96,14 +96,14 @@ export const UsersScalarFieldEnum = {
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
 
 
-export const ListsScalarFieldEnum = {
+export const ProjectsScalarFieldEnum = {
   id: 'id',
   id_user: 'id_user',
   title: 'title',
   is_favorite: 'is_favorite'
 } as const
 
-export type ListsScalarFieldEnum = (typeof ListsScalarFieldEnum)[keyof typeof ListsScalarFieldEnum]
+export type ProjectsScalarFieldEnum = (typeof ProjectsScalarFieldEnum)[keyof typeof ProjectsScalarFieldEnum]
 
 
 export const Refresh_tokensScalarFieldEnum = {
