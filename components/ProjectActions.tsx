@@ -1,64 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import type { ListDto } from '@/types/list.types';
-
 type Props = {
-  project: ListDto;
-  onRename: (id: string, title: string) => Promise<boolean>;
-  onDelete: (id: string) => void;
+  onRename: () => void;
+  onDelete: () => void;
 };
 
-export default function ProjectActions({ project, onRename, onDelete }: Props) {
-  const [editing, setEditing] = useState(false);
-  const [editValue, setEditValue] = useState(project.title);
-  const submittedRef = useRef(false);
-
-  function startEdit() {
-    setEditValue(project.title);
-    submittedRef.current = false;
-    setEditing(true);
-  }
-
-  async function handleRename() {
-    if (submittedRef.current) return;
-
-    const title = editValue.trim();
-    if (!title || title === project.title) {
-      setEditing(false);
-      return;
-    }
-
-    submittedRef.current = true;
-    setEditing(false);
-    await onRename(project.id, title);
-  }
-
-  if (editing) {
-    return (
-      <input
-        autoFocus
-        aria-label="Project title"
-        value={editValue}
-        onChange={(e) => setEditValue(e.target.value)}
-        onBlur={handleRename}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') handleRename();
-          if (e.key === 'Escape') {
-            submittedRef.current = true;
-            setEditing(false);
-          }
-        }}
-        className="h-9 min-w-0 max-w-[220px] flex-1 rounded-[12px] border border-accent bg-white px-2.5 text-base font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent/20"
-      />
-    );
-  }
-
+export default function ProjectActions({ onRename, onDelete }: Props) {
   return (
     <div className="flex shrink-0 items-center gap-0.5">
       <button
         type="button"
-        onClick={startEdit}
+        onClick={onRename}
         aria-label="Rename project"
         className="pressable flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-accent-soft hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
@@ -68,7 +20,7 @@ export default function ProjectActions({ project, onRename, onDelete }: Props) {
       </button>
       <button
         type="button"
-        onClick={() => onDelete(project.id)}
+        onClick={onDelete}
         aria-label="Delete project"
         className="pressable flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >

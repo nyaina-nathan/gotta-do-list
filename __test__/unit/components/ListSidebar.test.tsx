@@ -78,7 +78,6 @@ describe("ListSidebar", () => {
 
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("New project name")).not.toBeInTheDocument();
     expect(screen.queryByText("No list tasks")).not.toBeInTheDocument();
     expect(screen.queryByText("All lists")).not.toBeInTheDocument();
   });

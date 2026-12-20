@@ -7,8 +7,8 @@ import ProjectActions from './ProjectActions';
 
 type Props = {
   project: ListDto;
-  onRename: (id: string, title: string) => Promise<boolean>;
-  onDelete: (id: string) => void;
+  onRename: () => void;
+  onDelete: () => void;
   onToggleFavorite: (id: string, isFavorite: boolean) => Promise<boolean>;
 };
 
@@ -60,7 +60,7 @@ export default function ProjectCard({ project, onRename, onDelete, onToggleFavor
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 3.75l2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.77l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83L12 3.75z" />
             </svg>
           </button>
-          <ProjectActions project={project} onRename={onRename} onDelete={onDelete} />
+          <ProjectActions onRename={onRename} onDelete={onDelete} />
         </div>
       </div>
     </article>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ctx = vi.hoisted(() => ({
@@ -51,8 +51,6 @@ const lists = [
 ];
 
 describe("ProjectsPage", () => {
-  const confirmMock = vi.fn(() => true);
-
   beforeEach(() => {
     ctx.current = {
       lists: [],
@@ -63,9 +61,6 @@ describe("ProjectsPage", () => {
       setFavorite: vi.fn().mockResolvedValue({ ok: true }),
       refreshLists: vi.fn(),
     };
-    confirmMock.mockReset();
-    confirmMock.mockReturnValue(true);
-    vi.stubGlobal("confirm", confirmMock);
   });
 
   it("renders loading, empty, and populated states", () => {
@@ -124,59 +119,107 @@ describe("ProjectsPage", () => {
     );
   });
 
-  it("creates a project from the page form", async () => {
+  it("opens the add project modal from the Add project button and creates a project", async () => {
     render(<ProjectsPage />);
-    const input = screen.getByPlaceholderText("New project name");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 
-    fireEvent.change(input, { target: { value: "  Errands  " } });
     fireEvent.click(screen.getByRole("button", { name: "Add project" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "New project" })).toBeInTheDocument();
+
+    const input = within(dialog).getByLabelText("Project name");
+    fireEvent.change(input, { target: { value: "  Errands  " } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add project" }));
 
     await waitFor(() => expect(ctx.current.createList).toHaveBeenCalledWith("Errands"));
-    await waitFor(() => expect(input).toHaveValue(""));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("shows an error when creating or renaming fails", async () => {
+  it("shows modal errors for create and rename and keeps the modals open", async () => {
     ctx.current.lists = lists;
     ctx.current.createList = vi.fn().mockResolvedValue(false);
     ctx.current.renameList = vi.fn().mockResolvedValue(false);
     render(<ProjectsPage />);
 
-    const input = screen.getByPlaceholderText("New project name");
-    fireEvent.change(input, { target: { value: "Work" } });
     fireEvent.click(screen.getByRole("button", { name: "Add project" }));
+    let dialog = screen.getByRole("dialog");
+    const createInput = within(dialog).getByLabelText("Project name");
+    fireEvent.change(createInput, { target: { value: "Work" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add project" }));
 
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Failed to create project"));
-    expect(input).toHaveValue("Work");
+    await waitFor(() =>
+      expect(within(dialog).getByRole("alert")).toHaveTextContent("Failed to create project")
+    );
+    expect(createInput).toHaveValue("Work");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Rename project" })[0]);
-    const renameInput = screen.getByLabelText("Project title");
+    dialog = screen.getByRole("dialog");
+    const renameInput = within(dialog).getByLabelText("Project title");
+    expect(renameInput).toHaveValue("Errands");
     fireEvent.change(renameInput, { target: { value: "Work" } });
-    fireEvent.keyDown(renameInput, { key: "Enter" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(ctx.current.renameList).toHaveBeenCalledWith("list-2", "Work"));
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Failed to rename project"));
+    await waitFor(() =>
+      expect(within(dialog).getByRole("alert")).toHaveTextContent("Failed to rename project")
+    );
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("confirms and deletes a project, surfacing failures", async () => {
+  it("renames a project from the rename modal and closes it on success", async () => {
+    ctx.current.lists = lists;
+    render(<ProjectsPage />);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Rename project" })[0]);
+    const dialog = screen.getByRole("dialog");
+    const renameInput = within(dialog).getByLabelText("Project title");
+    fireEvent.change(renameInput, { target: { value: "  Chores  " } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(ctx.current.renameList).toHaveBeenCalledWith("list-2", "Chores"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("confirms deletion in an app dialog before deleting", async () => {
     ctx.current.lists = lists;
     render(<ProjectsPage />);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Delete project" })[0]);
-    expect(confirmMock).toHaveBeenCalled();
-    await waitFor(() => expect(ctx.current.deleteList).toHaveBeenCalledWith("list-2"));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Delete project?" })).toBeInTheDocument();
+    expect(within(dialog).getByText("Errands")).toBeInTheDocument();
+    expect(ctx.current.deleteList).not.toHaveBeenCalled();
 
-    confirmMock.mockReturnValue(false);
-    fireEvent.click(screen.getAllByRole("button", { name: "Delete project" })[1]);
-    expect(ctx.current.deleteList).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete project" }));
+
+    await waitFor(() => expect(ctx.current.deleteList).toHaveBeenCalledWith("list-2"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("shows an error when deleting fails", async () => {
+  it("keeps the delete dialog open with an error when deletion fails, and cancels cleanly", async () => {
     ctx.current.lists = lists;
     ctx.current.deleteList = vi.fn().mockResolvedValue(false);
     render(<ProjectsPage />);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Delete project" })[0]);
+    let dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete project" }));
 
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Failed to delete project"));
+    await waitFor(() =>
+      expect(within(dialog).getByRole("alert")).toHaveTextContent("Failed to delete project")
+    );
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Delete project" })[0]);
+    dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close dialog" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

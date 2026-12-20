@@ -1,15 +1,21 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import type { ListDto } from '@/types/list.types';
 import { useListsContext } from '@/hooks/useListsContext';
-import CreateListForm from '@/components/CreateListForm';
 import ProjectCard from '@/components/ProjectCard';
+import AddProjectModal from '@/components/AddProjectModal';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import RenameProjectModal from '@/components/RenameProjectModal';
 
 const GRID_CLASS = 'grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 wide:grid-cols-4!';
 
 export default function ProjectsPage() {
   const { lists, listsLoading, createList, renameList, deleteList, setFavorite } = useListsContext();
   const [error, setError] = useState('');
+  const [addingProject, setAddingProject] = useState(false);
+  const [renamingProject, setRenamingProject] = useState<ListDto | null>(null);
+  const [deletingProject, setDeletingProject] = useState<ListDto | null>(null);
 
   const sortedLists = useMemo(
     () =>
@@ -20,30 +26,21 @@ export default function ProjectsPage() {
     [lists]
   );
 
-  const handleCreate = useCallback(async (title: string) => {
+  const handleConfirmCreate = useCallback(async (title: string) => {
     setError('');
-    const ok = await createList(title);
-    if (!ok) {
-      setError('Failed to create project. A project with this name may already exist.');
-    }
-    return ok;
+    return createList(title);
   }, [createList]);
 
-  const handleRename = useCallback(async (id: string, title: string) => {
+  const handleConfirmRename = useCallback(async (id: string, title: string) => {
     setError('');
-    const ok = await renameList(id, title);
-    if (!ok) {
-      setError('Failed to rename project. A project with this name may already exist.');
-    }
-    return ok;
+    return renameList(id, title);
   }, [renameList]);
 
-  const handleDelete = useCallback(async (id: string) => {
-    if (!window.confirm('Delete this project? Its tasks will be kept and moved to Home.')) return;
+  const handleConfirmDelete = useCallback(async () => {
+    if (!deletingProject) return false;
     setError('');
-    const ok = await deleteList(id);
-    if (!ok) setError('Failed to delete project');
-  }, [deleteList]);
+    return deleteList(deletingProject.id);
+  }, [deleteList, deletingProject]);
 
   const handleToggleFavorite = useCallback(async (id: string, isFavorite: boolean) => {
     setError('');
@@ -75,9 +72,16 @@ export default function ProjectsPage() {
             </p>
           </div>
 
-          <div className="w-full lg:w-[420px]">
-            <CreateListForm onCreate={handleCreate} />
-          </div>
+          <button
+            type="button"
+            onClick={() => setAddingProject(true)}
+            className="pressable flex h-10 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white shadow-[0_10px_20px_-12px_rgba(23,21,31,0.8)] hover:bg-[#2b2738] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+            Add project
+          </button>
         </div>
 
         {error && (
@@ -132,8 +136,8 @@ export default function ProjectsPage() {
                   <ProjectCard
                     key={project.id}
                     project={project}
-                    onRename={handleRename}
-                    onDelete={handleDelete}
+                    onRename={() => setRenamingProject(project)}
+                    onDelete={() => setDeletingProject(project)}
                     onToggleFavorite={handleToggleFavorite}
                   />
                 ))}
@@ -142,6 +146,39 @@ export default function ProjectsPage() {
           </div>
         </div>
       </section>
+
+      {addingProject && (
+        <AddProjectModal
+          onCreate={handleConfirmCreate}
+          onClose={() => setAddingProject(false)}
+        />
+      )}
+
+      {renamingProject && (
+        <RenameProjectModal
+          key={renamingProject.id}
+          project={renamingProject}
+          onRename={handleConfirmRename}
+          onClose={() => setRenamingProject(null)}
+        />
+      )}
+
+      {deletingProject && (
+        <ConfirmDialog
+          title="Delete project?"
+          message={
+            <>
+              Delete <span className="font-bold text-ink">{deletingProject.title}</span>? Its tasks
+              will be kept and moved to Home.
+            </>
+          }
+          confirmLabel="Delete project"
+          loadingLabel="Deleting..."
+          errorMessage="Failed to delete project"
+          onConfirm={handleConfirmDelete}
+          onClose={() => setDeletingProject(null)}
+        />
+      )}
     </main>
   );
 }

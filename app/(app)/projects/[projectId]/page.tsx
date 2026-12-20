@@ -10,6 +10,8 @@ import { useTaskModal } from '@/hooks/useTaskModal';
 import TaskBoard from '@/components/TaskBoard';
 import TaskModal from '@/components/TaskModal';
 import ProjectActions from '@/components/ProjectActions';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import RenameProjectModal from '@/components/RenameProjectModal';
 
 export default function ProjectPage() {
   const params = useParams<{ projectId: string }>();
@@ -23,6 +25,8 @@ export default function ProjectPage() {
   const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState('');
+  const [renaming, setRenaming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const { tasks, meta, loading, error: taskError, toggleTask, deleteTask } = useTasks({
     page,
@@ -40,25 +44,13 @@ export default function ProjectPage() {
     setPage(1);
   }
 
-  const handleRenameProject = useCallback(async (id: string, title: string) => {
-    const ok = await renameList(id, title);
-    if (ok) {
-      setError('');
-    } else {
-      setError('Failed to rename project');
-    }
+  const handleConfirmDelete = useCallback(async () => {
+    if (!project) return false;
+    setError('');
+    const ok = await deleteList(project.id);
+    if (ok) router.push('/');
     return ok;
-  }, [renameList]);
-
-  const handleDeleteProject = useCallback(async (id: string) => {
-    if (!window.confirm('Delete this project? Its tasks will be kept and moved to Home.')) return;
-    const ok = await deleteList(id);
-    if (ok) {
-      router.push('/');
-    } else {
-      setError('Failed to delete project');
-    }
-  }, [deleteList, router]);
+  }, [deleteList, project, router]);
 
   async function handleTaskDelete(taskId: string) {
     if (!window.confirm('Delete this task?')) return;
@@ -121,9 +113,8 @@ export default function ProjectPage() {
         subtitle={`${meta.total} ${meta.total === 1 ? 'task' : 'tasks'}`}
         titleActions={
           <ProjectActions
-            project={project}
-            onRename={handleRenameProject}
-            onDelete={handleDeleteProject}
+            onRename={() => setRenaming(true)}
+            onDelete={() => setDeleting(true)}
           />
         }
         onFilterChange={handleFilterChange}
@@ -147,6 +138,32 @@ export default function ProjectPage() {
           onClose={modal.close}
           onError={modal.setError}
           onLoadingChange={modal.setLoading}
+        />
+      )}
+
+      {renaming && (
+        <RenameProjectModal
+          key={project.id}
+          project={project}
+          onRename={renameList}
+          onClose={() => setRenaming(false)}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete project?"
+          message={
+            <>
+              Delete <span className="font-bold text-ink">{project.title}</span>? Its tasks will
+              be kept and moved to Home.
+            </>
+          }
+          confirmLabel="Delete project"
+          loadingLabel="Deleting..."
+          errorMessage="Failed to delete project"
+          onConfirm={handleConfirmDelete}
+          onClose={() => setDeleting(false)}
         />
       )}
     </>

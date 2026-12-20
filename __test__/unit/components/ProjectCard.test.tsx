@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/link", () => ({
@@ -34,7 +34,7 @@ const project = { id: "list-1", id_user: "user-1", title: "Work", isFavorite: fa
 function setup(overrides: Partial<React.ComponentProps<typeof ProjectCard>> = {}) {
   const props: React.ComponentProps<typeof ProjectCard> = {
     project,
-    onRename: vi.fn().mockResolvedValue(true),
+    onRename: vi.fn(),
     onDelete: vi.fn(),
     onToggleFavorite: vi.fn().mockResolvedValue(true),
     ...overrides,
@@ -67,17 +67,13 @@ describe("ProjectCard", () => {
     expect(props.onToggleFavorite).toHaveBeenLastCalledWith("list-1", false);
   });
 
-  it("wires rename and delete actions for the project", async () => {
+  it("requests rename and delete through the action buttons", () => {
     const props = setup().props;
 
     fireEvent.click(screen.getByRole("button", { name: "Delete project" }));
-    expect(props.onDelete).toHaveBeenCalledWith("list-1");
+    expect(props.onDelete).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Rename project" }));
-    const input = screen.getByLabelText("Project title");
-    fireEvent.change(input, { target: { value: "Job" } });
-    fireEvent.keyDown(input, { key: "Enter" });
-
-    await waitFor(() => expect(props.onRename).toHaveBeenCalledWith("list-1", "Job"));
+    expect(props.onRename).toHaveBeenCalledTimes(1);
   });
 });
