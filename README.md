@@ -71,3 +71,11 @@ types/         # Shared TypeScript types
 | `npm run build` | Production build |
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run unit and integration tests |
+| `npm run test:unit` | Run unit tests (no Docker required) |
+| `npm run test:integration` | Run integration tests (requires Docker) |
+| `npm run test:watch` | Run Vitest in watch mode |
+
+## Testing
+
+Unit tests live in `__test__/unit` and run without external services. Integration tests live in `__test__/integration`; they start an ephemeral PostgreSQL container with Testcontainers and apply `prisma/schema.prisma`, so Docker must be running. The integration database URL is read from the started container rather than `.env`.
